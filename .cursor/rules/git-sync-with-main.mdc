@@ -11,11 +11,24 @@ Before **starting a new phase/ticket** or **pushing a feature branch**, sync wit
 git fetch origin
 git checkout main
 git pull origin main
-git checkout -b cursor/phase-N-<summary>   # new work only
+git checkout -b cursor/phase-N-<summary>     # ticket app phases 0–10
+# OR for C2 AI assistant work:
+git checkout -b cursor/aiphase-N-<summary>   # AI phases 0–7
 # OR for an existing branch:
 git checkout cursor/phase-N-<summary>
-git merge origin/main                      # or: git rebase origin/main
+# OR:
+git checkout cursor/aiphase-N-<summary>
+git merge origin/main                        # or: git rebase origin/main
 ```
+
+## Branch naming
+
+| Track | Pattern | Example |
+|-------|---------|---------|
+| Ticket app | `cursor/phase-N-<summary>` | `cursor/phase-2-auth` |
+| C2 AI assistant | `cursor/aiphase-N-<summary>` | `cursor/aiphase-2-rag` |
+
+Same sync rules apply to both tracks. Longer reference: [docs/development/git-sync-and-branches.md](docs/development/git-sync-and-branches.md).
 
 ## When to sync
 
