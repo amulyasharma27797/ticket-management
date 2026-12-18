@@ -327,6 +327,27 @@ The project is built in incremental phases (0–10). Each phase leaves the appli
 
 **Phase 10 (complete):** GitHub Actions CI (lint, pytest with coverage, frontend build, Docker build), multi-stage production Docker images with non-root backend, admin `GET /users` endpoints, and `./scripts/test-backend.sh` for local backend tests.
 
+Per-phase write-ups (what / why / steps / layman flow diagrams): [docs/phases/](docs/phases/).
+
+### C2 AI Assistant roadmap (AI Phases)
+
+[C2-assessment.pdf](C2-assessment.pdf) — add an AI-powered assistant (LLM, RAG, MCP, memory, agent). Built incrementally like Phases 0–10.
+
+| AI Phase | Status | Branch | Notes |
+|----------|--------|--------|-------|
+| **0** | **In progress** | `cursor/aiphase-0-scaffold` | KB pack, `docs/ai-phases/`, assistant module skeleton |
+| **1** | Planned | `cursor/aiphase-1-llm` | LLM integration + chat API |
+| **2** | Planned | `cursor/aiphase-2-rag` | Ingest synthetic knowledge pack; grounded answers |
+| **3** | Planned | `cursor/aiphase-3-mcp` | MCP ticket tools with app authorization |
+| **4** | Planned | `cursor/aiphase-4-memory` | Conversation memory + summarization |
+| **5** | Planned | `cursor/aiphase-5-agent` | Agent routing + confirmation before writes |
+| **6** | Planned | `cursor/aiphase-6-assistant-ui` | Chat UI in the app |
+| **7** | Planned | `cursor/aiphase-7-evals` | Tests for 12 C2 scenarios |
+
+Synthetic RAG documents only: `data/support_assistant_rag_knowledge_base/` (from [practice-project-using-ai](https://github.com/Grijesh-Chauhan/practice-project-using-ai)). Live tickets stay in the app database via MCP — not in the vector store.
+
+AI phase docs: [docs/ai-phases/](docs/ai-phases/). Branches: `cursor/aiphase-N-<summary>` — sync with `main` before each phase ([docs/development/git-sync-and-branches.md](docs/development/git-sync-and-branches.md), `.cursor/rules/git-sync-with-main.mdc`).
+
 ### API examples
 
 **Register and login**
