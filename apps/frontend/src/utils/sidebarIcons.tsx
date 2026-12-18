@@ -70,3 +70,42 @@ export function DashboardIcon() {
     </svg>
   );
 }
+
+type IconProps = {
+  className?: string;
+};
+
+/** Chaser — spark catching up (motion trails + star) */
+export function ChaserIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      aria-hidden
+    >
+      <path
+        d="M5 16.5c2.2-2.8 4.8-3.8 7.5-3.2 1.3.3 2.4 1 3.5 2.2"
+        strokeLinecap="round"
+        opacity="0.45"
+      />
+      <path
+        d="M3.5 18.5c2.8-3.5 6-4.5 9.5-3.5"
+        strokeLinecap="round"
+        opacity="0.28"
+      />
+      <path
+        d="M12 5.5l1.25 2.9 3.15 1.35-3.15 1.35L12 13.5l-1.25-2.9-3.15-1.35 3.15-1.35z"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="9.5" r="0.85" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+/** @deprecated Use ChaserIcon */
+export function AssistantIcon() {
+  return <ChaserIcon />;
+}

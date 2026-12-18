@@ -115,7 +115,7 @@ async def validation_exception_handler(
 
 
 app.include_router(health.router, prefix="/api/v1")
-app.include_router(assistant_router.router, prefix="/api/v1")
+app.include_router(assistant_router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(protected.router, prefix="/api/v1")
 app.include_router(tickets.router, prefix="/api/v1")

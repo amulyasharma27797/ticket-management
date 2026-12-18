@@ -4,8 +4,8 @@ Delivery track for the [C2 assessment](../../C2-assessment.pdf): LLM, RAG (synth
 
 | AI Phase | Doc | Branch | Status |
 |----------|-----|--------|--------|
-| 0 | [ai-phase-0.md](ai-phase-0.md) | `cursor/aiphase-0-ai-scaffold` | In progress (scaffold PR) |
-| 1 | *(not written yet)* | `cursor/aiphase-1-llm` | Planned |
+| 0 | [ai-phase-0.md](ai-phase-0.md) | `cursor/aiphase-0-ai-scaffold` | Complete |
+| 1 | [ai-phase-1.md](ai-phase-1.md) | `cursor/aiphase-1-llm` | In progress |
 | 2 | *(not written yet)* | `cursor/aiphase-2-rag` | Planned |
 | 3 | *(not written yet)* | `cursor/aiphase-3-mcp` | Planned |
 | 4 | *(not written yet)* | `cursor/aiphase-4-memory` | Planned |
@@ -13,4 +13,4 @@ Delivery track for the [C2 assessment](../../C2-assessment.pdf): LLM, RAG (synth
 | 6 | *(not written yet)* | `cursor/aiphase-6-assistant-ui` | Planned |
 | 7 | *(not written yet)* | `cursor/aiphase-7-evals` | Planned |
 
-Each shipped phase adds or updates `ai-phase-N.md` from [_template.md](_template.md) before merge. Roadmap table: [README](../../README.md#c2-ai-assistant-roadmap-ai-phases).
+Each shipped phase adds or updates `ai-phase-N.md` from [_template.md](_template.md) before merge. **UI ships incrementally** with each phase — see [incremental-ui.md](incremental-ui.md). Roadmap table: [README](../../README.md#c2-ai-assistant-roadmap-ai-phases).

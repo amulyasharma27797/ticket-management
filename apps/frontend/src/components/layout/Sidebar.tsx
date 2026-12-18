@@ -22,34 +22,33 @@ export default function Sidebar() {
       >
         <DashboardIcon />
       </Link>
+      {SIDEBAR_NAV_ITEMS.filter((item) => !item.external).map((item) => (
+        <Link
+          key={item.label}
+          to={item.to}
+          title={item.label}
+          className={`flex h-11 w-11 items-center justify-center rounded-xl transition ${
+            isNavItemActive(location.pathname, item)
+              ? "nav-pill-active"
+              : "hover:bg-slate-800 hover:text-white"
+          }`}
+        >
+          {item.icon}
+        </Link>
+      ))}
       <div className="my-1 h-px w-8 bg-slate-800" />
-      {SIDEBAR_NAV_ITEMS.map((item) =>
-        item.external ? (
-          <a
-            key={item.label}
-            href={item.to}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={item.label}
-            className="flex h-11 w-11 items-center justify-center rounded-xl transition hover:bg-slate-800 hover:text-white"
-          >
-            {item.icon}
-          </a>
-        ) : (
-          <Link
-            key={item.label}
-            to={item.to}
-            title={item.label}
-            className={`flex h-11 w-11 items-center justify-center rounded-xl transition ${
-              isNavItemActive(location.pathname, item)
-                ? "nav-pill-active"
-                : "hover:bg-slate-800 hover:text-white"
-            }`}
-          >
-            {item.icon}
-          </Link>
-        ),
-      )}
+      {SIDEBAR_NAV_ITEMS.filter((item) => item.external).map((item) => (
+        <a
+          key={item.label}
+          href={item.to}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={item.label}
+          className="flex h-11 w-11 items-center justify-center rounded-xl transition hover:bg-slate-800 hover:text-white"
+        >
+          {item.icon}
+        </a>
+      ))}
     </aside>
   );
 }

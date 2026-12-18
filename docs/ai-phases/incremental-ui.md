@@ -1,0 +1,15 @@
+# Incremental assistant UI
+
+We ship **assistant UI in the same PRs as backend AI phases** instead of waiting for a single “Phase 6 only” drop.
+
+| AI phase | UI addition (cumulative) |
+|----------|---------------------------|
+| **1** | `/assistant` full page + **popup** (violet FAB on dashboard team rail above **+**; floating FAB on smaller/other pages) — **one thread per browser tab**: same React context + `sessionStorage`, so left-nav full page and right-rail popup stay in sync until you **Clear** or close the tab; assistant replies render **Markdown** (bold, lists, paragraphs) |
+| **2** | Citations / sources from RAG chunks (planned) |
+| **3** | Tool status lines when MCP runs (planned) |
+| **4** | Conversation persists across reloads (planned) |
+| **5** | Confirmation dialogs before writes (planned) |
+| **6** | Polish — widget, mobile, empty states (planned; core route exists from Phase 1) |
+| **7** | Demo-friendly labels for eval scenarios (planned) |
+
+**AI Phase 6** in the roadmap remains the **UX hardening** milestone, not the first time users see a chat screen.

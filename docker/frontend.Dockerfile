@@ -2,8 +2,8 @@ FROM node:20-alpine AS base
 
 WORKDIR /app
 
-COPY apps/frontend/package.json ./
-RUN npm install
+COPY apps/frontend/package.json apps/frontend/package-lock.json ./
+RUN npm ci
 
 COPY apps/frontend/ ./
 

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { API_DOCS_URL } from "../api/client";
-import { DocsIcon } from "./sidebarIcons";
+import { ChaserIcon, DocsIcon } from "./sidebarIcons";
 
 export type NavItem = {
   label: string;
@@ -10,10 +10,17 @@ export type NavItem = {
   external?: boolean;
 };
 
+export const APP_NAV_ITEMS: NavItem[] = [
+  { label: "Chaser", to: "/assistant", icon: <ChaserIcon /> },
+];
+
 export const SIDEBAR_NAV_ITEMS: NavItem[] = [
+  ...APP_NAV_ITEMS,
   { label: "Docs", to: API_DOCS_URL, icon: <DocsIcon />, external: true },
 ];
 
 export function isNavItemActive(pathname: string, item: NavItem): boolean {
-  return !item.external && item.to === "/" && pathname === "/";
+  if (item.external) return false;
+  if (item.to === "/") return pathname === "/";
+  return pathname === item.to || pathname.startsWith(`${item.to}/`);
 }
