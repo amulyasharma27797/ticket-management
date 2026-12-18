@@ -2,7 +2,7 @@
 
 ## What it does
 
-Sets up how C2 work is delivered: AI phase roadmap in the README, git/phase-completion rules for `cursor/aiphase-*` branches, backfilled ticket phase docs under `docs/phases/`, and (remaining) synthetic knowledge pack import plus backend `ai/` module skeleton.
+Sets up how C2 work is delivered: AI phase roadmap in the README, git/phase-completion rules for `cursor/aiphase-*` branches, backfilled ticket phase docs under `docs/phases/`, the synthetic RAG knowledge pack under `data/support_assistant_rag_knowledge_base/`, and (remaining) backend `ai/` module skeleton.
 
 ## Why it is required
 
@@ -15,7 +15,8 @@ The ticket app is complete; the assessment adds an assistant on top. Without sha
 1. Synced `main`; branched `cursor/aiphase-0-scaffold`.
 2. Documented C2 AI phases in README; updated Cursor git-sync, project-overview, and phase-completion skill — PR [#13](https://github.com/amulyasharma27797/ticket-management/pull/13).
 3. Added `docs/phases/` index, template, and backfill `phase-0.md` … `phase-10.md`; added `docs/ai-phases/` index and template.
-4. *(Pending)* Copy upstream knowledge pack; add `.env.example` LLM vars; `apps/backend/app/ai/` skeleton; optional vector DB hook in Compose.
+4. Vendored synthetic knowledge pack from [practice-project-using-ai](https://github.com/Grijesh-Chauhan/practice-project-using-ai) into `data/support_assistant_rag_knowledge_base/` (see [data/README.md](../../data/README.md)).
+5. *(Pending)* Add `.env.example` LLM vars; `apps/backend/app/ai/` skeleton; optional vector DB hook in Compose.
 
 ## Working example (layman flow)
 
@@ -39,7 +40,7 @@ Contributors open the README and phase docs to see what shipped in each ticket p
 | **PR** | [#13](https://github.com/amulyasharma27797/ticket-management/pull/13) (workflow docs); further PRs for KB + code scaffold |
 | **Status** | In progress |
 | **C2 scenarios** | Setup and data rules (foundation for all 12 scenarios) |
-| **Key paths** | `docs/phases/`, `docs/ai-phases/`, `data/support_assistant_rag_knowledge_base/` (planned), `apps/backend/app/ai/` (planned) |
+| **Key paths** | `docs/phases/`, `docs/ai-phases/`, `data/support_assistant_rag_knowledge_base/`, `apps/backend/app/ai/` (planned) |
 | **Tests** | Docs-only increments: no app tests; remainder: `docker compose up`, KB folder present |
 
 ### Definition of done (full AI Phase 0)
@@ -47,6 +48,6 @@ Contributors open the README and phase docs to see what shipped in each ticket p
 - [x] README AI phase table and links
 - [x] `docs/phases/` backfill 0–10
 - [x] `docs/ai-phases/` template and index
-- [ ] Knowledge pack vendored into `data/`
+- [x] Knowledge pack vendored into `data/`
 - [ ] Assistant module skeleton and env documentation
 - [ ] This file updated before final AI Phase 0 merge
