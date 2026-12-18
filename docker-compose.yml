@@ -33,10 +33,17 @@ services:
       SEED_USERS: ${SEED_USERS:-false}
       SEED_USER_PASSWORD: ${SEED_USER_PASSWORD:-change_me}
       UVICORN_RELOAD: ${UVICORN_RELOAD:-true}
+      KNOWLEDGE_BASE_PATH: ${KNOWLEDGE_BASE_PATH:-/app/data/support_assistant_rag_knowledge_base}
+      LLM_PROVIDER: ${LLM_PROVIDER:-openai}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      CHROMA_HOST: ${CHROMA_HOST:-}
+      CHROMA_PORT: ${CHROMA_PORT:-8000}
     volumes:
       - ./apps/backend:/app/apps/backend
       - ./migrations:/app/migrations
       - ./alembic.ini:/app/alembic.ini
+      - ./data:/app/data:ro
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     depends_on:
@@ -71,9 +78,21 @@ services:
     networks:
       - ticket-net
 
+  chroma:
+    image: chromadb/chroma:0.5.23
+    container_name: ticket-chroma
+    profiles: ["ai"]
+    ports:
+      - "${CHROMA_PORT:-8100}:8000"
+    volumes:
+      - chroma_data:/chroma/chroma
+    networks:
+      - ticket-net
+
 volumes:
   postgres_data:
   frontend_node_modules:
+  chroma_data:
 
 networks:
   ticket-net:

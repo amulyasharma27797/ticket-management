@@ -2,52 +2,51 @@
 
 ## What it does
 
-Sets up how C2 work is delivered: AI phase roadmap in the README, git/phase-completion rules for `cursor/aiphase-*` branches, backfilled ticket phase docs under `docs/phases/`, the synthetic RAG knowledge pack under `data/support_assistant_rag_knowledge_base/`, and (remaining) backend `ai/` module skeleton.
+Sets up C2 delivery: roadmap and rules in the README/Cursor config, ticket phase docs, synthetic RAG pack under `data/`, backend `app/ai/` module with `GET /api/v1/assistant/health`, LLM/Chroma env templates, and optional Chroma service in Docker Compose (`--profile ai`).
 
 ## Why it is required
 
-The ticket app is complete; the assessment adds an assistant on top. Without shared docs, branch rules, and KB data layout, later AI phases (LLM, RAG, MCP) would be inconsistent and hard to review.
+The ticket app is complete; the assessment adds an assistant on top. Shared docs, data layout, and a thin API stub prove the monorepo can host assistant work before LLM/RAG/MCP code lands.
 
 **Data rules:** RAG ← `data/support_assistant_rag_knowledge_base/` only · MCP ← live tickets via existing RBAC · Memory ← separate store (later phase).
 
 ## Steps we took
 
-1. Synced `main`; branched `cursor/aiphase-0-scaffold`.
-2. Documented C2 AI phases in README; updated Cursor git-sync, project-overview, and phase-completion skill — PR [#13](https://github.com/amulyasharma27797/ticket-management/pull/13).
-3. Added `docs/phases/` index, template, and backfill `phase-0.md` … `phase-10.md`; added `docs/ai-phases/` index and template.
-4. Vendored synthetic knowledge pack from [practice-project-using-ai](https://github.com/Grijesh-Chauhan/practice-project-using-ai) into `data/support_assistant_rag_knowledge_base/` (see [data/README.md](../../data/README.md)).
-5. *(Pending)* Add `.env.example` LLM vars; `apps/backend/app/ai/` skeleton; optional vector DB hook in Compose.
+1. Documented C2 AI phases and git workflow — PRs [#13](https://github.com/amulyasharma27797/ticket-management/pull/13), [#14](https://github.com/amulyasharma27797/ticket-management/pull/14).
+2. Vendored knowledge pack — PR [#15](https://github.com/amulyasharma27797/ticket-management/pull/15).
+3. Added `apps/backend/app/ai/` (`knowledge_base`, `router`), settings in `core/config.py`, mounted `./data` in Compose, optional `chroma` service with profile `ai`.
+4. Documented env vars in `.env.example` and README; integration test for assistant health.
 
 ## Working example (layman flow)
 
 ```mermaid
 flowchart LR
-  Team[Project team]
-  Docs[Phase docs and rules]
-  Repo[Repository]
-  Next[Next AI phase branches]
-  Team --> Docs --> Repo
-  Repo --> Next
+  Ops[Operator or developer]
+  Health[Assistant health endpoint]
+  KB[Knowledge pack on disk]
+  Ops -->|"GET /api/v1/assistant/health"| Health
+  Health -->|"counts policy documents"| KB
+  Health --> Ops
 ```
 
-Contributors open the README and phase docs to see what shipped in each ticket phase and how to branch for the next assistant milestone.
+Someone hits the assistant health URL and sees that the synthetic help articles are present and how many exist, before any chat or RAG pipeline is wired.
 
 ## Metadata
 
 | Field | Value |
 |-------|--------|
-| **Branch** | `cursor/aiphase-0-scaffold` |
-| **PR** | [#13](https://github.com/amulyasharma27797/ticket-management/pull/13) (workflow docs); further PRs for KB + code scaffold |
-| **Status** | In progress |
+| **Branch** | `cursor/aiphase-0-ai-scaffold` (and earlier `aiphase-0-*` doc/KB branches) |
+| **PR** | #13, #14, #15, plus scaffold PR when merged |
+| **Status** | Complete (pending final scaffold PR merge) |
 | **C2 scenarios** | Setup and data rules (foundation for all 12 scenarios) |
-| **Key paths** | `docs/phases/`, `docs/ai-phases/`, `data/support_assistant_rag_knowledge_base/`, `apps/backend/app/ai/` (planned) |
-| **Tests** | Docs-only increments: no app tests; remainder: `docker compose up`, KB folder present |
+| **Key paths** | `apps/backend/app/ai/`, `data/support_assistant_rag_knowledge_base/`, `docker-compose.yml` |
+| **Tests** | `test_assistant_health.py`, `docker compose up` |
 
-### Definition of done (full AI Phase 0)
+### Definition of done
 
 - [x] README AI phase table and links
 - [x] `docs/phases/` backfill 0–10
 - [x] `docs/ai-phases/` template and index
 - [x] Knowledge pack vendored into `data/`
-- [ ] Assistant module skeleton and env documentation
-- [ ] This file updated before final AI Phase 0 merge
+- [x] Assistant module skeleton and env documentation
+- [x] This file updated before AI Phase 0 merge
