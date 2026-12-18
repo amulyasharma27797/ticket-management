@@ -34,8 +34,8 @@ services:
       SEED_USER_PASSWORD: ${SEED_USER_PASSWORD:-change_me}
       UVICORN_RELOAD: ${UVICORN_RELOAD:-true}
       KNOWLEDGE_BASE_PATH: ${KNOWLEDGE_BASE_PATH:-/app/data/support_assistant_rag_knowledge_base}
-      LLM_PROVIDER: ${LLM_PROVIDER:-openai}
-      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      LLM_MODEL: ${LLM_MODEL:-gemini-flash-lite-latest}
       LLM_API_KEY: ${LLM_API_KEY:-}
       CHROMA_HOST: ${CHROMA_HOST:-}
       CHROMA_PORT: ${CHROMA_PORT:-8000}

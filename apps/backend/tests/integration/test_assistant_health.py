@@ -5,7 +5,7 @@ def test_assistant_health_returns_scaffold_status(client) -> None:
     assert body["success"] is True
     data = body["data"]
     assert data["status"] == "ok"
-    assert data["phase"] == "scaffold"
+    assert data["phase"] == "llm"
     assert data["knowledge_base"]["ready"] is True
     assert data["knowledge_base"]["document_count"] >= 10
     assert data["llm"]["configured"] is False

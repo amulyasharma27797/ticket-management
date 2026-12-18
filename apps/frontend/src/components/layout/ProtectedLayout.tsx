@@ -2,6 +2,7 @@ import { Navigate } from "react-router-dom";
 
 import { Logo } from "../ui/Logo";
 import AppBackgroundGraphics from "../ui/AppBackgroundGraphics";
+import { AssistantChatProvider } from "../../context/AssistantChatProvider";
 import AppLayout from "./AppLayout";
 import { useAuth } from "../../hooks/useAuth";
 
@@ -25,5 +26,9 @@ export default function ProtectedLayout() {
     return <Navigate to="/login" replace />;
   }
 
-  return <AppLayout />;
+  return (
+    <AssistantChatProvider>
+      <AppLayout />
+    </AssistantChatProvider>
+  );
 }

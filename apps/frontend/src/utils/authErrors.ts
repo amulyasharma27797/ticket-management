@@ -30,6 +30,9 @@ const FRIENDLY_ERROR_MESSAGES: Record<string, string> = {
   INVALID_STATUS_TRANSITION: "That status change is not allowed for this ticket.",
   TICKET_NOT_EDITABLE: "This ticket can no longer be edited.",
   INTERNAL_ERROR: "Something went wrong on our side. Please try again later.",
+  SERVICE_UNAVAILABLE:
+    "The assistant is not configured yet. Ask your administrator to set LLM_API_KEY on the server.",
+  LLM_ERROR: "The assistant could not reach the language model. Please try again in a moment.",
 };
 
 function normalizeField(field: string): string {

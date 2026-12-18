@@ -25,6 +25,7 @@ ignore = ["E501"]  # line length handled by formatter
 [tool.ruff.lint.per-file-ignores]
 "apps/backend/app/core/deps.py" = ["B008"]
 "apps/backend/app/routers/*.py" = ["B008"]
+"apps/backend/app/ai/router.py" = ["B008"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["app"]

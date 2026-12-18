@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { Outlet } from "react-router-dom";
 
+import AssistantChatPopup from "../assistant/AssistantChatPopup";
+import AssistantViewportLauncher from "../assistant/AssistantViewportLauncher";
 import Header from "./Header";
 import MobileNavDrawer from "./MobileNavDrawer";
 import Sidebar from "./Sidebar";
@@ -25,6 +27,8 @@ export default function AppLayout() {
           <Outlet context={contextValue} />
         </main>
       </div>
+      <AssistantViewportLauncher />
+      <AssistantChatPopup />
     </div>
   );
 }

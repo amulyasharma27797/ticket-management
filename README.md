@@ -117,9 +117,9 @@ Copy `.env.example` to `.env` and update values. Never commit `.env`.
 | `BACKEND_PORT` | Host port for backend (Docker) | `8000` |
 | `FRONTEND_PORT` | Host port for frontend (Docker) | `5173` |
 | `KNOWLEDGE_BASE_PATH` | RAG markdown pack directory (empty = auto) | Docker: `/app/data/support_assistant_rag_knowledge_base` |
-| `LLM_PROVIDER` | LLM vendor for assistant (Phase 1+) | `openai` |
-| `LLM_MODEL` | Model name | `gpt-4o-mini` |
-| `LLM_API_KEY` | API key (never commit) | — |
+| `LLM_PROVIDER` | LLM vendor: `gemini` (C2 / Google AI Studio) or `openai` | `gemini` |
+| `LLM_MODEL` | Model name | `gemini-flash-lite-latest` (Gemini) or `gpt-4o-mini` (OpenAI) |
+| `LLM_API_KEY` | Provider API key (never commit) | — |
 | `CHROMA_HOST` | Chroma hostname when using `docker compose --profile ai` | — |
 | `CHROMA_PORT` | Host port for Chroma UI/API | `8100` |
 
@@ -343,13 +343,13 @@ Per-phase write-ups (what / why / steps / layman flow diagrams): [docs/phases/](
 
 | AI Phase | Status | Branch | Notes |
 |----------|--------|--------|-------|
-| **0** | **In progress** | `cursor/aiphase-0-ai-scaffold` | KB pack, docs, `GET /api/v1/assistant/health`, optional Chroma profile |
-| **1** | Planned | `cursor/aiphase-1-llm` | LLM integration + chat API |
+| **0** | **Complete** | `cursor/aiphase-0-ai-scaffold` | KB pack, docs, assistant health, optional Chroma profile |
+| **1** | **In progress** | `cursor/aiphase-1-llm` | LLM + chat API + `/assistant` UI |
 | **2** | Planned | `cursor/aiphase-2-rag` | Ingest synthetic knowledge pack; grounded answers |
 | **3** | Planned | `cursor/aiphase-3-mcp` | MCP ticket tools with app authorization |
 | **4** | Planned | `cursor/aiphase-4-memory` | Conversation memory + summarization |
 | **5** | Planned | `cursor/aiphase-5-agent` | Agent routing + confirmation before writes |
-| **6** | Planned | `cursor/aiphase-6-assistant-ui` | Chat UI in the app |
+| **6** | Planned | `cursor/aiphase-6-assistant-ui` | Assistant UX polish (chat from Phase 1; see `docs/ai-phases/incremental-ui.md`) |
 | **7** | Planned | `cursor/aiphase-7-evals` | Tests for 12 C2 scenarios |
 
 Synthetic RAG documents only: `data/support_assistant_rag_knowledge_base/` (from [practice-project-using-ai](https://github.com/Grijesh-Chauhan/practice-project-using-ai)). Live tickets stay in the app database via MCP — not in the vector store.
@@ -391,6 +391,15 @@ curl -s "http://localhost:8000/api/v1/tickets?status=open&priority=high&page=1&p
 ```bash
 curl -s -H "Authorization: Bearer TOKEN" \
   http://localhost:8000/api/v1/tickets/export -o my-tickets.csv
+```
+
+**Assistant chat** (set `LLM_API_KEY` in `.env`; default provider is Gemini from [Google AI Studio](https://aistudio.google.com/apikey))
+
+```bash
+curl -s -X POST http://localhost:8000/api/v1/assistant/chat \
+  -H "Authorization: Bearer TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"message":"How do I reset my password?"}'
 ```
 
 All JSON responses use `{ "success": true, "data": ... }` or `{ "success": false, "error": { "code", "message", "details" } }`.

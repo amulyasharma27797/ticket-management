@@ -486,4 +486,96 @@ body {
   .dark .app-select:hover {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%237dd3fc'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06z'/%3E%3C/svg%3E");
   }
+
+  .assistant-markdown > :first-child {
+    margin-top: 0;
+  }
+
+  .assistant-markdown > :last-child {
+    margin-bottom: 0;
+  }
+
+  .assistant-markdown p {
+    @apply my-2 leading-relaxed;
+  }
+
+  .assistant-markdown strong {
+    @apply font-semibold text-slate-900 dark:text-white;
+  }
+
+  .assistant-markdown em {
+    @apply italic;
+  }
+
+  .assistant-markdown ul {
+    @apply my-2 list-disc space-y-1 pl-5;
+  }
+
+  .assistant-markdown ol {
+    @apply my-2 list-decimal space-y-1 pl-5;
+  }
+
+  .assistant-markdown li {
+    @apply leading-relaxed;
+  }
+
+  .assistant-markdown li > p {
+    @apply my-0;
+  }
+
+  .assistant-markdown h1,
+  .assistant-markdown h2,
+  .assistant-markdown h3 {
+    @apply mt-3 font-semibold text-slate-900 first:mt-0 dark:text-white;
+  }
+
+  .assistant-markdown h1 {
+    @apply text-base;
+  }
+
+  .assistant-markdown h2 {
+    @apply text-sm;
+  }
+
+  .assistant-markdown h3 {
+    @apply text-sm;
+  }
+
+  .assistant-markdown code {
+    @apply rounded bg-slate-100 px-1 py-0.5 font-mono text-xs text-slate-800 dark:bg-slate-800 dark:text-slate-100;
+  }
+
+  .assistant-markdown pre {
+    @apply my-2 overflow-x-auto rounded-lg bg-slate-100 p-2 text-xs dark:bg-slate-800;
+  }
+
+  .assistant-markdown pre code {
+    @apply bg-transparent p-0;
+  }
+
+  .assistant-typing-dot {
+    @apply h-2 w-2 rounded-full bg-sky-500/80;
+    animation: assistant-typing-bounce 1s ease-in-out infinite;
+  }
+
+  .assistant-typing-dot-delay-1 {
+    animation-delay: 0.15s;
+  }
+
+  .assistant-typing-dot-delay-2 {
+    animation-delay: 0.3s;
+  }
+
+  @keyframes assistant-typing-bounce {
+    0%,
+    80%,
+    100% {
+      transform: translateY(0);
+      opacity: 0.45;
+    }
+    40% {
+      transform: translateY(-4px);
+      opacity: 1;
+    }
+  }
 }

@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 
 import { Logo } from "../ui/Logo";
-import { isNavItemActive, SIDEBAR_NAV_ITEMS } from "../../utils/sidebarNav";
+import { APP_NAV_ITEMS, isNavItemActive, SIDEBAR_NAV_ITEMS } from "../../utils/sidebarNav";
 
 type MobileNavDrawerProps = {
   open: boolean;
@@ -49,7 +49,22 @@ export default function MobileNavDrawer({ open, onClose }: MobileNavDrawerProps)
             <span className="inline-flex h-5 w-5 items-center justify-center">⌂</span>
             Dashboard
           </Link>
-          {SIDEBAR_NAV_ITEMS.map((item) =>
+          {APP_NAV_ITEMS.map((item) => (
+            <Link
+              key={item.label}
+              to={item.to}
+              onClick={onClose}
+              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                isNavItemActive(location.pathname, item)
+                  ? "nav-pill-active"
+                  : "text-slate-300 hover:bg-slate-800 hover:text-white"
+              }`}
+            >
+              <span className="inline-flex h-5 w-5 items-center justify-center">{item.icon}</span>
+              {item.label}
+            </Link>
+          ))}
+          {SIDEBAR_NAV_ITEMS.filter((item) => item.external).map((item) =>
             item.external ? (
               <a
                 key={item.label}

@@ -9,6 +9,7 @@ import {
 import { fetchCurrentUser, loginUser, logoutUser, registerUser } from "../api/auth";
 import { clearTokens, getAccessToken } from "../api/client";
 import type { User } from "../api/types";
+import { ASSISTANT_MESSAGES_STORAGE_KEY } from "../utils/assistantMessages";
 import { AuthContext } from "./authContext";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -43,6 +44,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     await logoutUser();
+    try {
+      sessionStorage.removeItem(ASSISTANT_MESSAGES_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
     setUser(null);
   }, []);
 

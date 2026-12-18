@@ -14,8 +14,8 @@ class Settings(BaseSettings):
 
     # C2 assistant (AI Phase 0+)
     knowledge_base_path: str = ""
-    llm_provider: str = "openai"
-    llm_model: str = "gpt-4o-mini"
+    llm_provider: str = "gemini"
+    llm_model: str = "gemini-flash-lite-latest"
     llm_api_key: str = ""
     chroma_host: str = ""
     chroma_port: int = 8000

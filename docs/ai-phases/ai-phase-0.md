@@ -37,7 +37,7 @@ Someone hits the assistant health URL and sees that the synthetic help articles 
 |-------|--------|
 | **Branch** | `cursor/aiphase-0-ai-scaffold` (and earlier `aiphase-0-*` doc/KB branches) |
 | **PR** | #13, #14, #15, plus scaffold PR when merged |
-| **Status** | Complete (pending final scaffold PR merge) |
+| **Status** | Complete |
 | **C2 scenarios** | Setup and data rules (foundation for all 12 scenarios) |
 | **Key paths** | `apps/backend/app/ai/`, `data/support_assistant_rag_knowledge_base/`, `docker-compose.yml` |
 | **Tests** | `test_assistant_health.py`, `docker compose up` |

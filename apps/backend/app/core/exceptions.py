@@ -67,3 +67,8 @@ class InvalidStatusTransitionError(AppException):
 class NotImplementedApiError(AppException):
     def __init__(self, message: str = "This endpoint is not implemented yet") -> None:
         super().__init__(status_code=501, code="NOT_IMPLEMENTED", message=message)
+
+
+class ServiceUnavailableError(AppException):
+    def __init__(self, message: str = "Service unavailable") -> None:
+        super().__init__(status_code=503, code="SERVICE_UNAVAILABLE", message=message)
