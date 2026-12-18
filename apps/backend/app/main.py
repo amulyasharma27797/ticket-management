@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.ai.router import router as assistant_router
 from app.core.config import settings
 from app.core.errors import error_response, exception_to_response
 from app.core.exceptions import AppException
@@ -114,6 +115,7 @@ async def validation_exception_handler(
 
 
 app.include_router(health.router, prefix="/api/v1")
+app.include_router(assistant_router.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(protected.router, prefix="/api/v1")
 app.include_router(tickets.router, prefix="/api/v1")

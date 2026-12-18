@@ -12,9 +12,31 @@ class Settings(BaseSettings):
     seed_users: bool = False
     seed_user_password: str = "change_me"
 
+    # C2 assistant (AI Phase 0+)
+    knowledge_base_path: str = ""
+    llm_provider: str = "openai"
+    llm_model: str = "gpt-4o-mini"
+    llm_api_key: str = ""
+    chroma_host: str = ""
+    chroma_port: int = 8000
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    @property
+    def llm_configured(self) -> bool:
+        return bool(self.llm_api_key.strip())
+
+    @property
+    def chroma_configured(self) -> bool:
+        return bool(self.chroma_host.strip())
+
+    @property
+    def chroma_url(self) -> str:
+        if not self.chroma_configured:
+            return ""
+        return f"http://{self.chroma_host.strip()}:{self.chroma_port}"
 
 
 settings = Settings()

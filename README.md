@@ -116,6 +116,14 @@ Copy `.env.example` to `.env` and update values. Never commit `.env`.
 | `VITE_API_URL` | Frontend API base URL | `http://localhost:8000/api/v1` |
 | `BACKEND_PORT` | Host port for backend (Docker) | `8000` |
 | `FRONTEND_PORT` | Host port for frontend (Docker) | `5173` |
+| `KNOWLEDGE_BASE_PATH` | RAG markdown pack directory (empty = auto) | Docker: `/app/data/support_assistant_rag_knowledge_base` |
+| `LLM_PROVIDER` | LLM vendor for assistant (Phase 1+) | `openai` |
+| `LLM_MODEL` | Model name | `gpt-4o-mini` |
+| `LLM_API_KEY` | API key (never commit) | — |
+| `CHROMA_HOST` | Chroma hostname when using `docker compose --profile ai` | — |
+| `CHROMA_PORT` | Host port for Chroma UI/API | `8100` |
+
+Optional Chroma for RAG (AI Phase 2+): set `CHROMA_HOST=chroma` in `.env` and run `docker compose --profile ai up --build`.
 
 ## Development
 
@@ -335,7 +343,7 @@ Per-phase write-ups (what / why / steps / layman flow diagrams): [docs/phases/](
 
 | AI Phase | Status | Branch | Notes |
 |----------|--------|--------|-------|
-| **0** | **In progress** | `cursor/aiphase-0-scaffold` | KB pack, `docs/ai-phases/`, assistant module skeleton |
+| **0** | **In progress** | `cursor/aiphase-0-ai-scaffold` | KB pack, docs, `GET /api/v1/assistant/health`, optional Chroma profile |
 | **1** | Planned | `cursor/aiphase-1-llm` | LLM integration + chat API |
 | **2** | Planned | `cursor/aiphase-2-rag` | Ingest synthetic knowledge pack; grounded answers |
 | **3** | Planned | `cursor/aiphase-3-mcp` | MCP ticket tools with app authorization |
