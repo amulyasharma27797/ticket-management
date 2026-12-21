@@ -346,8 +346,8 @@ Per-phase write-ups (what / why / steps / layman flow diagrams): [docs/phases/](
 |----------|--------|--------|-------|
 | **0** | **Complete** | `cursor/aiphase-0-ai-scaffold` | KB pack, docs, assistant health, optional Chroma profile |
 | **1** | **Complete** | `cursor/aiphase-1-llm` | LLM + chat API + Chaser UI ([#17](https://github.com/amulyasharma27797/ticket-management/pull/17)) |
-| **2** | **In progress** | `cursor/aiphase-2-rag` | RAG ingest, grounded answers, citations |
-| **3** | Planned | `cursor/aiphase-3-mcp` | MCP ticket tools with app authorization |
+| **2** | **Complete** | `cursor/aiphase-2-rag` | RAG ingest, grounded answers, citations ([#18](https://github.com/amulyasharma27797/ticket-management/pull/18)) |
+| **3** | **Complete** (branch) | `cursor/aiphase-3-mcp` | In-process MCP ticket lookup + `tool_status` UI |
 | **4** | Planned | `cursor/aiphase-4-memory` | Conversation memory + summarization |
 | **5** | Planned | `cursor/aiphase-5-agent` | Agent routing + confirmation before writes |
 | **6** | Planned | `cursor/aiphase-6-assistant-ui` | Assistant UX polish (chat from Phase 1; see `docs/ai-phases/incremental-ui.md`) |

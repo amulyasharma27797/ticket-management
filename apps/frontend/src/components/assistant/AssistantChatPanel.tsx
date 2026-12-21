@@ -9,6 +9,7 @@ import {
 } from "../../utils/assistantMessages";
 import AssistantMessageContent from "./AssistantMessageContent";
 import AssistantMessageSources from "./AssistantMessageSources";
+import AssistantToolStatus from "./AssistantToolStatus";
 import AssistantRagIngestControl from "./AssistantRagIngestControl";
 import { inputClassName } from "../../utils/authErrors";
 
@@ -161,6 +162,9 @@ export default function AssistantChatPanel({
                 content={message.content}
                 variant={message.role === "user" ? "user" : "assistant"}
               />
+              {message.role === "assistant" && message.toolStatus?.length ? (
+                <AssistantToolStatus lines={message.toolStatus} />
+              ) : null}
               {message.role === "assistant" && message.citations?.length ? (
                 <AssistantMessageSources citations={message.citations} />
               ) : null}

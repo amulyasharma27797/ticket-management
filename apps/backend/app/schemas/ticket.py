@@ -1,9 +1,10 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
 
 from app.models.enums import TicketPriority, TicketStatus
+from app.utils.ticket_display import ticket_display_id
 
 
 class TicketCreateRequest(BaseModel):
@@ -75,3 +76,8 @@ class TicketResponse(BaseModel):
     created_at: datetime = Field(serialization_alias="createdAt")
     updated_at: datetime = Field(serialization_alias="updatedAt")
     comment_count: int = Field(default=0, serialization_alias="commentCount")
+
+    @computed_field(alias="displayId")  # type: ignore[prop-decorator]
+    @property
+    def display_id(self) -> str:
+        return ticket_display_id(self.id)

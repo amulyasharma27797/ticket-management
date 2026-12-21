@@ -6,8 +6,8 @@ Delivery track for the [C2 assessment](../../C2-assessment.pdf): LLM, RAG (synth
 |----------|-----|--------|--------|
 | 0 | [ai-phase-0.md](ai-phase-0.md) | `cursor/aiphase-0-ai-scaffold` | Complete |
 | 1 | [ai-phase-1.md](ai-phase-1.md) | `cursor/aiphase-1-llm` | Complete |
-| 2 | [ai-phase-2.md](ai-phase-2.md) | `cursor/aiphase-2-rag` | In progress |
-| 3 | *(not written yet)* | `cursor/aiphase-3-mcp` | Planned |
+| 2 | [ai-phase-2.md](ai-phase-2.md) | `cursor/aiphase-2-rag` | Complete ([#18](https://github.com/amulyasharma27797/ticket-management/pull/18)) |
+| 3 | **Complete** | `cursor/aiphase-3-mcp` | In-process MCP ticket lookup — [ai-phase-3.md](ai-phase-3.md) |
 | 4 | *(not written yet)* | `cursor/aiphase-4-memory` | Planned |
 | 5 | *(not written yet)* | `cursor/aiphase-5-agent` | Planned |
 | 6 | *(not written yet)* | `cursor/aiphase-6-assistant-ui` | Planned |

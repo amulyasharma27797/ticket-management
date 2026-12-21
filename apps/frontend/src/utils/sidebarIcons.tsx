@@ -53,6 +53,19 @@ export function ContactsIcon() {
   );
 }
 
+export function ChaserFlowIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path
+        d="M12 4c-3.5 0-6 2.2-6 5.2 0 2.2 1.2 4.1 3.2 5.3-.3 1.5-1.1 2.8-2.2 3.5 1.4-.1 2.8-.8 3.8-1.8 1 .3 2 .5 3.2.5 3.5 0 6-2.2 6-5.2S15.5 4 12 4z"
+        strokeLinejoin="round"
+      />
+      <circle cx="9.5" cy="10" r="0.9" fill="currentColor" stroke="none" />
+      <circle cx="14.5" cy="10" r="0.9" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 export function DocsIcon() {
   return (
     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">

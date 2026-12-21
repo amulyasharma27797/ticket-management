@@ -1,12 +1,20 @@
 import { Link, useLocation } from "react-router-dom";
 
+import { useAuth } from "../../hooks/useAuth";
+import { isAdminUser } from "../../utils/ticketPermissions";
 import { LogoMark } from "../ui/Logo";
 import { DashboardIcon } from "../../utils/sidebarIcons";
-import { isNavItemActive, SIDEBAR_NAV_ITEMS } from "../../utils/sidebarNav";
+import {
+  ADMIN_SIDEBAR_NAV_ITEMS,
+  isNavItemActive,
+  SIDEBAR_NAV_ITEMS,
+} from "../../utils/sidebarNav";
 
 export default function Sidebar() {
   const location = useLocation();
+  const { user } = useAuth();
   const onDashboard = location.pathname === "/";
+  const showAdminNav = isAdminUser(user);
 
   return (
     <aside className="sidebar-rail hidden w-[4.5rem] flex-col items-center gap-2 py-5 text-slate-400 lg:flex">
@@ -49,6 +57,22 @@ export default function Sidebar() {
           {item.icon}
         </a>
       ))}
+      {showAdminNav
+        ? ADMIN_SIDEBAR_NAV_ITEMS.map((item) => (
+            <Link
+              key={item.label}
+              to={item.to}
+              title={item.label}
+              className={`flex h-11 w-11 items-center justify-center rounded-xl transition ${
+                isNavItemActive(location.pathname, item)
+                  ? "nav-pill-active"
+                  : "hover:bg-slate-800 hover:text-white"
+              }`}
+            >
+              {item.icon}
+            </Link>
+          ))
+        : null}
     </aside>
   );
 }

@@ -23,6 +23,7 @@ import PageShell from "../components/layout/PageShell";
 import CommentList from "../components/tickets/CommentList";
 import PriorityBadge from "../components/tickets/PriorityBadge";
 import StatusBadge from "../components/tickets/StatusBadge";
+import TicketDisplayId from "../components/tickets/TicketDisplayId";
 import { useAuth } from "../hooks/useAuth";
 import { useToast } from "../hooks/useToast";
 import { getErrorMessage, inputClassName, parseApiError } from "../utils/authErrors";
@@ -212,7 +213,8 @@ export default function TicketDetailPage() {
                 >
                   ← Back to board
                 </Link>
-                <h1 className="mt-3 text-2xl font-bold text-slate-900 dark:text-white sm:text-3xl">
+                <TicketDisplayId displayId={ticket.displayId} className="mt-3 block text-sm" />
+                <h1 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white sm:text-3xl">
                   {ticket.title}
                 </h1>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
