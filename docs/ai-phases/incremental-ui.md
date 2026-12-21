@@ -5,7 +5,7 @@ We ship **assistant UI in the same PRs as backend AI phases** instead of waiting
 | AI phase | UI addition (cumulative) |
 |----------|---------------------------|
 | **1** | `/assistant` full page + **popup** (violet FAB on dashboard team rail above **+**; floating FAB on smaller/other pages) — **one thread per browser tab**: same React context + `sessionStorage`, so left-nav full page and right-rail popup stay in sync until you **Clear** or close the tab; assistant replies render **Markdown** (bold, lists, paragraphs) |
-| **2** | Citations / sources from RAG chunks (planned) |
+| **2** | Citations / sources from RAG chunks; **admin-only** “Sync knowledge base” / “Sync KB” (calls `POST /assistant/ingest`) on `/assistant` and popup header |
 | **3** | Tool status lines when MCP runs (planned) |
 | **4** | Conversation persists across reloads (planned) |
 | **5** | Confirmation dialogs before writes (planned) |

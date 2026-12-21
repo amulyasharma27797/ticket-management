@@ -1,5 +1,6 @@
 import PageShell from "../components/layout/PageShell";
 import AssistantChatPanel from "../components/assistant/AssistantChatPanel";
+import AssistantRagIngestControl from "../components/assistant/AssistantRagIngestControl";
 import { ASSISTANT_DISPLAY_NAME } from "../utils/assistantMessages";
 
 export default function AssistantPage() {
@@ -16,11 +17,13 @@ export default function AssistantPage() {
           </p>
         </div>
 
+        <AssistantRagIngestControl variant="banner" />
+
         <div
-          className="page-card flex min-h-0 flex-1 flex-col overflow-hidden animate-fade-up"
+          className="page-card flex min-h-[min(28rem,60vh)] flex-1 flex-col overflow-hidden animate-fade-up"
           style={{ animationDelay: "0.05s" }}
         >
-          <AssistantChatPanel showHeader={false} />
+          <AssistantChatPanel headerMode="full" showHeader />
         </div>
       </div>
     </PageShell>

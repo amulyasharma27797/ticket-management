@@ -5,8 +5,8 @@ Delivery track for the [C2 assessment](../../C2-assessment.pdf): LLM, RAG (synth
 | AI Phase | Doc | Branch | Status |
 |----------|-----|--------|--------|
 | 0 | [ai-phase-0.md](ai-phase-0.md) | `cursor/aiphase-0-ai-scaffold` | Complete |
-| 1 | [ai-phase-1.md](ai-phase-1.md) | `cursor/aiphase-1-llm` | In progress |
-| 2 | *(not written yet)* | `cursor/aiphase-2-rag` | Planned |
+| 1 | [ai-phase-1.md](ai-phase-1.md) | `cursor/aiphase-1-llm` | Complete |
+| 2 | [ai-phase-2.md](ai-phase-2.md) | `cursor/aiphase-2-rag` | In progress |
 | 3 | *(not written yet)* | `cursor/aiphase-3-mcp` | Planned |
 | 4 | *(not written yet)* | `cursor/aiphase-4-memory` | Planned |
 | 5 | *(not written yet)* | `cursor/aiphase-5-agent` | Planned |

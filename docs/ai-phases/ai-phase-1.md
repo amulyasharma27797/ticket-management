@@ -58,8 +58,8 @@ The customer asks a general support question while logged in; the API validates 
 | Field | Value |
 |-------|--------|
 | **Branch** | `cursor/aiphase-1-llm` |
-| **PR** | #(when merged) |
-| **Status** | In progress |
+| **PR** | [#17](https://github.com/amulyasharma27797/ticket-management/pull/17) |
+| **Status** | Complete |
 | **C2 scenarios** | Foundation for LLM-backed demos (full scenarios in Phase 2+) |
 | **Key paths** | Backend: `app/ai/*` · Frontend: `pages/AssistantPage.tsx`, `api/assistant.ts` |
 | **Tests** | `test_assistant_chat.py`, `assistant.test.ts`, manual `/assistant` |

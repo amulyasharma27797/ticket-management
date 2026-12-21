@@ -15,6 +15,7 @@ export default function AssistantLauncherButton({
 }: AssistantLauncherButtonProps) {
   return (
     <Tooltip
+      forceHidden={active}
       content={
         <div className="space-y-0.5">
           <p className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -30,7 +31,10 @@ export default function AssistantLauncherButton({
     >
       <button
         type="button"
-        onClick={onClick}
+        onClick={(event) => {
+          onClick();
+          event.currentTarget.blur();
+        }}
         aria-label={`Open ${ASSISTANT_DISPLAY_NAME}`}
         aria-expanded={active}
         className={`flex h-11 w-11 items-center justify-center rounded-full border-2 text-white shadow-glow transition hover:-translate-y-0.5 hover:shadow-glow-lg ${

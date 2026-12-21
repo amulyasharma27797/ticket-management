@@ -17,8 +17,13 @@ class Settings(BaseSettings):
     llm_provider: str = "gemini"
     llm_model: str = "gemini-flash-lite-latest"
     llm_api_key: str = ""
+    embedding_model: str = ""
     chroma_host: str = ""
     chroma_port: int = 8000
+    rag_collection_name: str = "support_kb"
+    rag_top_k: int = 4
+    # Chroma cosine distance: lower = more similar; chunks above this are treated as non-RAG turns.
+    rag_max_distance: float = 0.48
 
     @property
     def cors_origin_list(self) -> list[str]:
@@ -27,6 +32,16 @@ class Settings(BaseSettings):
     @property
     def llm_configured(self) -> bool:
         return bool(self.llm_api_key.strip())
+
+    @property
+    def embedding_model_name(self) -> str:
+        explicit = self.embedding_model.strip()
+        if explicit:
+            return explicit
+        provider = self.llm_provider.strip().lower()
+        if provider == "openai":
+            return "text-embedding-3-small"
+        return "gemini-embedding-001"
 
     @property
     def chroma_configured(self) -> bool:
