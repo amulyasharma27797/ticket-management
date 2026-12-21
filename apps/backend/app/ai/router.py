@@ -21,7 +21,8 @@ def assistant_health() -> dict:
     return success_response(
         {
             "status": "ok",
-            "phase": "rag",
+            "phase": "mcp",
+            "mcp": {"ticket_lookup": True},
             "knowledge_base": kb,
             "llm": {
                 "provider": settings.llm_provider,

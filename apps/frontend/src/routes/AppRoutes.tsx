@@ -5,6 +5,7 @@ import ProtectedLayout from "../components/layout/ProtectedLayout";
 import { AuthProvider } from "../context/AuthContext";
 import { ThemeProvider } from "../context/ThemeProvider";
 import { ToastProvider } from "../context/ToastContext";
+import AssistantFlowExplorerPage from "../pages/AssistantFlowExplorerPage";
 import AssistantPage from "../pages/AssistantPage";
 import CreateTicketPage from "../pages/CreateTicketPage";
 import DashboardPage from "../pages/DashboardPage";
@@ -25,6 +26,7 @@ export default function AppRoutes() {
                   <Route path="/tickets/new" element={<CreateTicketPage />} />
                   <Route path="/tickets/:ticketId" element={<TicketDetailPage />} />
                   <Route path="/assistant" element={<AssistantPage />} />
+                  <Route path="/assistant/flows" element={<AssistantFlowExplorerPage />} />
                 </Route>
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />

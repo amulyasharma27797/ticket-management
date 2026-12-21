@@ -31,6 +31,7 @@ export const ADMIN_STATUS_OPTIONS = STATUS_OPTIONS;
 
 export type Ticket = {
   id: string;
+  displayId: string;
   title: string;
   description: string;
   priority: TicketPriority;

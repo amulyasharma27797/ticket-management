@@ -16,6 +16,7 @@ export type AssistantChatResponse = {
   model: string;
   provider: string;
   citations: AssistantCitation[];
+  tool_status?: string[];
 };
 
 export type AssistantHealth = {
@@ -50,4 +51,5 @@ export type ChatMessage = {
   role: "user" | "assistant";
   content: string;
   citations?: AssistantCitation[];
+  toolStatus?: string[];
 };

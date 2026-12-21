@@ -19,6 +19,7 @@ class AssistantChatData(BaseModel):
     model: str
     provider: str
     citations: list[AssistantCitation] = Field(default_factory=list)
+    tool_status: list[str] = Field(default_factory=list)
 
 
 class AssistantIngestData(BaseModel):

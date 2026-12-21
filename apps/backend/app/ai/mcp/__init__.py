@@ -1,0 +1,1 @@
+"""In-process MCP-style ticket tools (Phase 3) — same RBAC as the REST API."""

@@ -78,6 +78,7 @@ export function useAssistantChat(userName: string) {
           role: "assistant",
           content: data.reply,
           citations: data.citations?.length ? data.citations : undefined,
+          toolStatus: data.tool_status?.length ? data.tool_status : undefined,
         },
       ]);
     } catch (error) {

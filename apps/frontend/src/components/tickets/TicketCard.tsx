@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import type { Ticket } from "../../api/ticketTypes";
 import { TICKET_DRAG_TYPE } from "../../utils/kanbanColumns";
 import PriorityBadge from "./PriorityBadge";
+import TicketDisplayId from "./TicketDisplayId";
 
 type TicketCardProps = {
   ticket: Ticket;
@@ -120,6 +121,7 @@ export default function TicketCard({
           </div>
         </div>
 
+        <TicketDisplayId displayId={ticket.displayId} className="mb-1 block" />
         <h3 className="line-clamp-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
           {ticket.title}
         </h3>

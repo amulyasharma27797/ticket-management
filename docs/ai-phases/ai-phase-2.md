@@ -40,8 +40,8 @@ sequenceDiagram
 | Field | Value |
 |-------|--------|
 | **Branch** | `cursor/aiphase-2-rag` |
-| **PR** | # (when merged) |
-| **Status** | In progress |
+| **PR** | [#18](https://github.com/amulyasharma27797/ticket-management/pull/18) |
+| **Status** | Complete |
 | **C2 scenarios** | Policy / FAQ grounded answers; unknown questions without hallucinated policy detail |
 | **Key paths** | `app/ai/rag/`, `embeddings.py`, `AssistantChatPanel.tsx` (Sources) |
 | **Tests** | `test_rag_chunking.py`, assistant integration tests |
@@ -52,5 +52,5 @@ sequenceDiagram
 - [x] Chat retrieval + citations when `rag.ready`
 - [x] Admin ingest endpoint
 - [x] UI citations
-- [ ] Manual ingest + policy question demo with `--profile ai`
-- [ ] PR merged; README AI table updated
+- [x] Manual ingest + policy question demo with `--profile ai`
+- [x] PR merged; README AI table updated
