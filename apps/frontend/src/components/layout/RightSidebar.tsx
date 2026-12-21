@@ -59,12 +59,10 @@ export default function RightSidebar({ className = "" }: RightSidebarProps) {
         )}
       </div>
       <div className="relative mt-auto flex w-full flex-col items-center gap-3 pt-2">
-        {sidebarChatOpen ? (
-          <h2 className="sr-only">Chaser</h2>
-        ) : null}
+        {sidebarChatOpen ? <h2 className="sr-only">Chaser</h2> : null}
         {sidebarChatOpen ? (
           <div
-            className="absolute bottom-0 right-full z-50 mb-0 mr-3 flex max-h-[min(32rem,70vh)] w-96 max-w-[calc(100vw-6rem)] flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 shadow-2xl shadow-indigo-500/15 backdrop-blur-xl animate-fade-up dark:border-slate-700 dark:bg-slate-950/95"
+            className="absolute bottom-0 right-full z-50 mb-0 mr-3 flex h-[min(32rem,70vh)] w-96 max-w-[calc(100vw-6rem)] flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 shadow-2xl shadow-indigo-500/15 backdrop-blur-xl animate-fade-up dark:border-slate-700 dark:bg-slate-950/95"
             role="dialog"
             aria-label="Chaser chat"
           >

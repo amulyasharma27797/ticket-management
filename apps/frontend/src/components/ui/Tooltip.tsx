@@ -5,6 +5,8 @@ type TooltipProps = {
   label: string;
   children: ReactNode;
   side?: "left" | "right";
+  /** When true, tooltip stays hidden (e.g. parent control is active / open). */
+  forceHidden?: boolean;
 };
 
 const SIDE_CONFIG = {
@@ -20,8 +22,10 @@ const SIDE_CONFIG = {
   },
 } as const;
 
-export default function Tooltip({ content, label, children, side = "left" }: TooltipProps) {
+export default function Tooltip({ content, label, children, side = "left", forceHidden = false }: TooltipProps) {
   const config = SIDE_CONFIG[side];
+  const showOnInteraction =
+    "scale-[0.97] opacity-0 transition-all duration-200 ease-out group-focus-within:scale-100 group-focus-within:opacity-100 group-hover:scale-100 group-hover:opacity-100";
 
   return (
     <div className="group relative flex">
@@ -34,7 +38,9 @@ export default function Tooltip({ content, label, children, side = "left" }: Too
       </div>
       <div
         role="tooltip"
-        className={`pointer-events-none absolute z-[100] ${config.position} scale-[0.97] opacity-0 transition-all duration-200 ease-out ${config.enter} group-focus-within:scale-100 group-focus-within:opacity-100 group-hover:scale-100 group-hover:opacity-100`}
+        className={`pointer-events-none absolute z-[100] ${config.position} ${config.enter} transition-all duration-200 ease-out ${
+          forceHidden ? "scale-[0.97] opacity-0" : showOnInteraction
+        }`}
       >
         <div className={`tooltip-card ${config.card}`}>{content}</div>
       </div>

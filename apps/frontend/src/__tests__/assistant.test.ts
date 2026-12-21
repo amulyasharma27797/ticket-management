@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { postAssistantChat } from "../api/assistant";
+import { postAssistantChat, postAssistantIngest } from "../api/assistant";
 
 describe("assistant api", () => {
   beforeEach(() => {
@@ -13,7 +13,12 @@ describe("assistant api", () => {
       new Response(
         JSON.stringify({
           success: true,
-          data: { reply: "Hello", model: "gpt-4o-mini", provider: "openai" },
+          data: {
+            reply: "Hello",
+            model: "gpt-4o-mini",
+            provider: "openai",
+            citations: [],
+          },
         }),
         { status: 200, headers: { "Content-Type": "application/json" } },
       ),
@@ -23,6 +28,25 @@ describe("assistant api", () => {
     expect(result.reply).toBe("Hello");
     expect(fetch).toHaveBeenCalledWith(
       expect.stringContaining("/assistant/chat"),
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
+
+  it("posts ingest for admin RAG sync", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          success: true,
+          data: { documents: 10, chunks: 24 },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+
+    const result = await postAssistantIngest();
+    expect(result.chunks).toBe(24);
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining("/assistant/ingest"),
       expect.objectContaining({ method: "POST" }),
     );
   });

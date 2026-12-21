@@ -59,6 +59,7 @@ def test_assistant_chat_success(
     assert body["success"] is True
     assert body["data"]["reply"] == "I can help with general support questions."
     assert body["data"]["model"] == settings.llm_model
+    assert body["data"]["citations"] == []
     fake_client.complete.assert_called_once()
     messages = fake_client.complete.call_args[0][0]
     assert messages[0]["role"] == "system"

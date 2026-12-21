@@ -1,18 +1,40 @@
 import { useEffect, useRef, type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
+import type { AssistantPopupAnchor } from "../../context/assistantChatContext";
 import { useAssistantChatContext } from "../../hooks/useAssistantChatContext";
 import AssistantChatPanel from "./AssistantChatPanel";
 
-/** Floating chat panel (viewport anchor). Sidebar uses inline markup in RightSidebar. */
+/** Floating chat panel (viewport anchor). Sidebar panel lives in RightSidebar. */
+type OpenAssistantLocationState = {
+  openAssistant?: AssistantPopupAnchor;
+};
+
 export default function AssistantChatPopup() {
-  const { pathname } = useLocation();
-  const { isOpen, close, popupAnchor } = useAssistantChatContext();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { pathname } = location;
+  const { isOpen, close, popupAnchor, open } = useAssistantChatContext();
   const panelRef = useRef<HTMLDivElement | null>(null);
+  const prevPathnameRef = useRef(pathname);
 
   useEffect(() => {
-    if (pathname === "/assistant" && isOpen) {
+    const pending = (location.state as OpenAssistantLocationState | null)?.openAssistant;
+    if (pending && pathname !== "/assistant") {
+      open(pending);
+      navigate(
+        { pathname: location.pathname, search: location.search, hash: location.hash },
+        { replace: true, state: null },
+      );
+    }
+  }, [location, navigate, open, pathname]);
+
+  useEffect(() => {
+    const enteredAssistant =
+      pathname === "/assistant" && prevPathnameRef.current !== "/assistant";
+    prevPathnameRef.current = pathname;
+    if (enteredAssistant && isOpen) {
       close();
     }
   }, [pathname, isOpen, close]);
@@ -51,7 +73,7 @@ export default function AssistantChatPopup() {
       />
       <PanelShell
         ref={panelRef}
-        className="fixed bottom-24 right-4 z-[70] flex max-h-[min(32rem,70vh)] w-[min(100vw-2rem,22rem)] flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 shadow-2xl shadow-indigo-500/10 backdrop-blur-xl animate-fade-up dark:border-slate-700 dark:bg-slate-950/95 sm:bottom-28 sm:right-6 sm:w-96 xl:right-6"
+        className="fixed bottom-24 right-4 z-[70] flex h-[min(32rem,70vh)] w-[min(100vw-2rem,22rem)] flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 shadow-2xl shadow-indigo-500/10 backdrop-blur-xl animate-fade-up dark:border-slate-700 dark:bg-slate-950/95 sm:bottom-28 sm:right-6 sm:w-96 xl:right-6"
         role="dialog"
         aria-label="Chaser chat"
       >

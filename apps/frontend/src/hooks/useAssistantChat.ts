@@ -73,7 +73,12 @@ export function useAssistantChat(userName: string) {
       const data = await postAssistantChat(trimmed);
       setMessages((prev) => [
         ...prev,
-        { id: newMessageId(), role: "assistant", content: data.reply },
+        {
+          id: newMessageId(),
+          role: "assistant",
+          content: data.reply,
+          citations: data.citations?.length ? data.citations : undefined,
+        },
       ]);
     } catch (error) {
       setMessages((prev) => [
@@ -95,6 +100,15 @@ export function useAssistantChat(userName: string) {
     persistMessages([greeting]);
   }, [userName]);
 
+  const appendAssistantNotice = useCallback((content: string) => {
+    const trimmed = content.trim();
+    if (!trimmed) return;
+    setMessages((prev) => [
+      ...prev,
+      { id: newMessageId(), role: "assistant", content: trimmed },
+    ]);
+  }, []);
+
   return {
     messages,
     draft,
@@ -104,6 +118,7 @@ export function useAssistantChat(userName: string) {
     bottomRef,
     sendMessage,
     clearChat,
+    appendAssistantNotice,
   };
 }
 

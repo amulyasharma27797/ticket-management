@@ -120,10 +120,11 @@ Copy `.env.example` to `.env` and update values. Never commit `.env`.
 | `LLM_PROVIDER` | LLM vendor: `gemini` (C2 / Google AI Studio) or `openai` | `gemini` |
 | `LLM_MODEL` | Model name | `gemini-flash-lite-latest` (Gemini) or `gpt-4o-mini` (OpenAI) |
 | `LLM_API_KEY` | Provider API key (never commit) | — |
+| `EMBEDDING_MODEL` | Embedding model override | Auto from `LLM_PROVIDER` |
 | `CHROMA_HOST` | Chroma hostname when using `docker compose --profile ai` | — |
 | `CHROMA_PORT` | Host port for Chroma UI/API | `8100` |
 
-Optional Chroma for RAG (AI Phase 2+): set `CHROMA_HOST=chroma` in `.env` and run `docker compose --profile ai up --build`.
+Optional Chroma for RAG (AI Phase 2+): set `CHROMA_HOST=chroma` and `CHROMA_PORT=8000` in `.env`, run `docker compose --profile ai up --build`, then as admin call `POST /api/v1/assistant/ingest` once to embed the synthetic KB.
 
 ## Development
 
@@ -344,8 +345,8 @@ Per-phase write-ups (what / why / steps / layman flow diagrams): [docs/phases/](
 | AI Phase | Status | Branch | Notes |
 |----------|--------|--------|-------|
 | **0** | **Complete** | `cursor/aiphase-0-ai-scaffold` | KB pack, docs, assistant health, optional Chroma profile |
-| **1** | **In progress** | `cursor/aiphase-1-llm` | LLM + chat API + `/assistant` UI |
-| **2** | Planned | `cursor/aiphase-2-rag` | Ingest synthetic knowledge pack; grounded answers |
+| **1** | **Complete** | `cursor/aiphase-1-llm` | LLM + chat API + Chaser UI ([#17](https://github.com/amulyasharma27797/ticket-management/pull/17)) |
+| **2** | **In progress** | `cursor/aiphase-2-rag` | RAG ingest, grounded answers, citations |
 | **3** | Planned | `cursor/aiphase-3-mcp` | MCP ticket tools with app authorization |
 | **4** | Planned | `cursor/aiphase-4-memory` | Conversation memory + summarization |
 | **5** | Planned | `cursor/aiphase-5-agent` | Agent routing + confirmation before writes |

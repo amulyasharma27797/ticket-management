@@ -1,19 +1,45 @@
-import { FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { FormEvent, useEffect, useRef } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 import { useAssistantChatContext } from "../../hooks/useAssistantChatContext";
+import type { AssistantPopupAnchor } from "../../context/assistantChatContext";
 import {
   ASSISTANT_DISPLAY_NAME,
   ASSISTANT_WARMING_UP_HINT,
 } from "../../utils/assistantMessages";
 import AssistantMessageContent from "./AssistantMessageContent";
+import AssistantMessageSources from "./AssistantMessageSources";
+import AssistantRagIngestControl from "./AssistantRagIngestControl";
 import { inputClassName } from "../../utils/authErrors";
 
 type AssistantChatPanelProps = {
   compact?: boolean;
   showHeader?: boolean;
+  /** `popup` = compact panel with close + Full page; `full` = full /assistant page with Open popup */
+  headerMode?: "popup" | "full";
   onClose?: () => void;
 };
+
+function PopupCloseButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200/90 bg-white text-slate-500 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-800 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-slate-500 dark:hover:bg-slate-800 dark:hover:text-white"
+      aria-label={`Close ${ASSISTANT_DISPLAY_NAME}`}
+    >
+      <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
+        <path
+          fill="none"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeWidth="2"
+          d="M7 7l10 10M17 7 7 17"
+        />
+      </svg>
+    </button>
+  );
+}
 
 function TypingIndicator() {
   return (
@@ -30,8 +56,10 @@ function TypingIndicator() {
 export default function AssistantChatPanel({
   compact = false,
   showHeader = true,
+  headerMode = "popup",
   onClose,
 }: AssistantChatPanelProps) {
+  const navigate = useNavigate();
   const {
     messages,
     draft,
@@ -42,17 +70,32 @@ export default function AssistantChatPanel({
     sendMessage,
     clearChat,
   } = useAssistantChatContext();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!sending) {
+      inputRef.current?.focus();
+    }
+  }, [sending]);
+
+  function handleOpenPopup() {
+    const preferSidebar = window.matchMedia("(min-width: 1280px)").matches;
+    const anchor: AssistantPopupAnchor = preferSidebar ? "sidebar" : "viewport";
+    navigate("/", { state: { openAssistant: anchor } });
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    await sendMessage(draft);
+    const text = draft;
+    await sendMessage(text);
+    requestAnimationFrame(() => inputRef.current?.focus());
   }
 
   return (
     <div className={`flex min-h-0 flex-col ${compact ? "h-full" : "flex-1"}`}>
       {showHeader ? (
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200/80 bg-gradient-to-r from-sky-500/10 via-indigo-500/10 to-violet-500/10 px-4 py-3 dark:border-slate-800">
-          <div className="min-w-0">
+        <div className="flex shrink-0 items-center gap-2 border-b border-slate-200/80 bg-gradient-to-r from-sky-500/10 via-indigo-500/10 to-violet-500/10 px-4 py-3 dark:border-slate-800 sm:gap-3">
+          <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">
               Support
             </p>
@@ -60,7 +103,8 @@ export default function AssistantChatPanel({
               {ASSISTANT_DISPLAY_NAME}
             </p>
           </div>
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
+            {headerMode !== "full" ? <AssistantRagIngestControl variant="inline" /> : null}
             <button
               type="button"
               onClick={clearChat}
@@ -68,26 +112,27 @@ export default function AssistantChatPanel({
             >
               Clear
             </button>
-            <Link
-              to="/assistant"
-              onClick={onClose}
-              className="rounded-lg px-2 py-1 text-xs font-medium text-sky-600 transition hover:bg-sky-500/10 dark:text-sky-400"
-            >
-              Full page
-            </Link>
-            {onClose ? (
+            {headerMode === "full" ? (
               <button
                 type="button"
-                onClick={onClose}
-                className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-200/60 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white"
-                aria-label={`Close ${ASSISTANT_DISPLAY_NAME}`}
+                onClick={handleOpenPopup}
+                className="rounded-lg px-2 py-1 text-xs font-medium text-sky-600 transition hover:bg-sky-500/10 dark:text-sky-400"
               >
-                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor">
-                  <path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4Z" />
-                </svg>
+                Open popup
               </button>
-            ) : null}
+            ) : (
+              <Link
+                to="/assistant"
+                onClick={onClose}
+                className="rounded-lg px-2 py-1 text-xs font-medium text-sky-600 transition hover:bg-sky-500/10 dark:text-sky-400"
+              >
+                Full page
+              </Link>
+            )}
           </div>
+          {onClose && headerMode === "popup" ? (
+            <PopupCloseButton onClick={onClose} />
+          ) : null}
         </div>
       ) : null}
 
@@ -116,6 +161,9 @@ export default function AssistantChatPanel({
                 content={message.content}
                 variant={message.role === "user" ? "user" : "assistant"}
               />
+              {message.role === "assistant" && message.citations?.length ? (
+                <AssistantMessageSources citations={message.citations} />
+              ) : null}
             </div>
           </div>
         ))}
@@ -128,11 +176,12 @@ export default function AssistantChatPanel({
         className="flex shrink-0 gap-2 border-t border-slate-200 p-3 dark:border-slate-800"
       >
         <input
+          ref={inputRef}
           type="text"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           placeholder="Ask something…"
-          disabled={sending}
+          autoComplete="off"
           className={inputClassName(false, "min-w-0 flex-1 text-sm")}
           aria-label={`Message to ${ASSISTANT_DISPLAY_NAME}`}
         />

@@ -11,7 +11,7 @@ export default function AssistantViewportLauncher() {
   const onAssistantPage = pathname === "/assistant";
   const viewportActive = isOpen && popupAnchor === "viewport";
 
-  if (onAssistantPage) {
+  if (onAssistantPage || viewportActive) {
     return null;
   }
 
