@@ -6,7 +6,9 @@ import type { AssistantPopupAnchor } from "../../context/assistantChatContext";
 import {
   ASSISTANT_DISPLAY_NAME,
   ASSISTANT_WARMING_UP_HINT,
+  isGreetingOnlyThread,
 } from "../../utils/assistantMessages";
+import AssistantStarterPrompts from "./AssistantStarterPrompts";
 import AssistantMessageContent from "./AssistantMessageContent";
 import AssistantMessageSources from "./AssistantMessageSources";
 import AssistantToolStatus from "./AssistantToolStatus";
@@ -160,6 +162,12 @@ export default function AssistantChatPanel({
         className={`app-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto p-3 ${compact ? "" : "sm:p-4"}`}
       >
         {historyLoading ? <TypingIndicator /> : null}
+        {!historyLoading && isGreetingOnlyThread(messages) ? (
+          <AssistantStarterPrompts
+            disabled={sending || !memoryReady}
+            onSelect={(text) => void sendMessage(text)}
+          />
+        ) : null}
         {messages.map((message) => (
           <div
             key={message.id}
@@ -201,7 +209,7 @@ export default function AssistantChatPanel({
 
       <form
         onSubmit={handleSubmit}
-        className="flex shrink-0 gap-2 border-t border-slate-200 p-3 dark:border-slate-800"
+        className="flex shrink-0 gap-2 border-t border-slate-200 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-slate-800"
       >
         <input
           ref={inputRef}

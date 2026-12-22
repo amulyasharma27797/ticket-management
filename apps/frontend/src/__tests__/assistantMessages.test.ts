@@ -5,8 +5,10 @@ import {
   appendUserTurn,
   ASSISTANT_DISPLAY_NAME,
   buildChaserGreetingMessage,
+  CHASER_GREETING_ID,
   getAssistantErrorReply,
   initialAssistantMessages,
+  isGreetingOnlyThread,
   normalizeChatMessages,
 } from "../utils/assistantMessages";
 
@@ -16,6 +18,20 @@ describe("assistantMessages", () => {
     expect(greeting.role).toBe("assistant");
     expect(greeting.content).toContain("Hey Admin");
     expect(greeting.content).toContain(ASSISTANT_DISPLAY_NAME);
+  });
+
+  it("detects greeting-only thread for starter prompts", () => {
+    const greeting = buildChaserGreetingMessage("A");
+    expect(isGreetingOnlyThread([greeting])).toBe(true);
+    expect(
+      isGreetingOnlyThread([
+        greeting,
+        { id: "u1", role: "user", content: "hi" },
+      ]),
+    ).toBe(false);
+    expect(isGreetingOnlyThread([{ id: CHASER_GREETING_ID, role: "assistant", content: "x" }])).toBe(
+      true,
+    );
   });
 
   it("seeds greeting when storage is empty", () => {

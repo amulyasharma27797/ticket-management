@@ -8,7 +8,7 @@ export const ASSISTANT_MESSAGES_STORAGE_KEY = "ticketflow-assistant-messages";
 
 export const ASSISTANT_CONVERSATION_STORAGE_KEY = "ticketflow-assistant-conversation-id";
 
-const CHASER_GREETING_ID = "chaser-session-greeting";
+export const CHASER_GREETING_ID = "chaser-session-greeting";
 
 /** Shown when the model is not wired up yet (health banner). */
 export const ASSISTANT_WARMING_UP_HINT =
@@ -20,7 +20,7 @@ export function buildChaserGreetingMessage(userName: string): ChatMessage {
   return {
     id: CHASER_GREETING_ID,
     role: "assistant",
-    content: `Hey ${firstName}, I'm ${ASSISTANT_DISPLAY_NAME} — your support sidekick. Ask me about policies, how-to questions, or anything you're stuck on.`,
+    content: `Hey ${firstName}, I'm ${ASSISTANT_DISPLAY_NAME} — your support sidekick. Ask about **policies**, **ticket status**, or say **create a ticket** (I'll ask you to confirm before anything is saved).`,
   };
 }
 
@@ -74,6 +74,10 @@ export function getAssistantErrorReply(error: unknown): string {
 /** If the user sent again before we replied, bridge with an assistant line so the thread alternates. */
 export const ASSISTANT_UNANSWERED_BRIDGE =
   "Still working on your last note — here's the next thing you sent.";
+
+export function isGreetingOnlyThread(messages: ChatMessage[]): boolean {
+  return messages.length === 1 && messages[0]?.id === CHASER_GREETING_ID;
+}
 
 export function appendUserTurn(messages: ChatMessage[], userMessage: ChatMessage): ChatMessage[] {
   const next = [...messages];
