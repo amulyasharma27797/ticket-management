@@ -38,6 +38,6 @@ flowchart LR
 | Field | Value |
 |-------|--------|
 | **Branch** | `cursor/aiphase-6-assistant-ui` |
-| **PR** | (open) |
+| **PR** | [#22](https://github.com/amulyasharma27797/ticket-management/pull/22) |
 | **Status** | Complete |
 | **C2 scenarios** | Demo UX for all assistant pillars |
