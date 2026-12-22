@@ -18,6 +18,11 @@ class TicketPriority(StrEnum):
     CRITICAL = "critical"
 
 
+class AssistantMessageRole(StrEnum):
+    USER = "user"
+    ASSISTANT = "assistant"
+
+
 class TicketStatus(StrEnum):
     OPEN = "open"
     IN_PROGRESS = "in_progress"

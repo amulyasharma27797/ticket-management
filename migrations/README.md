@@ -41,3 +41,4 @@ docker compose exec backend alembic -c alembic.ini downgrade -1
 | Revision | Date | Description | Tables |
 |----------|------|-------------|--------|
 | `20260718_0001` | 2026-07-18 | Initial schema | `users`, `tickets`, `comments`, `sessions` |
+| `20261221_0002` | 2026-12-21 | Assistant chat memory | `assistant_conversations`, `assistant_messages` |
