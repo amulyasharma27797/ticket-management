@@ -8,9 +8,9 @@ We ship **assistant UI in the same PRs as backend AI phases** instead of waiting
 | **2** | Citations / sources from RAG chunks; **admin-only** “Sync knowledge base” / “Sync KB” (calls `POST /assistant/ingest`) on `/assistant` and popup header |
 | **3** | **Tool status** lines when MCP ticket lookup runs; admin **Chaser flows** explorer (`/assistant/flows`) |
 | **4** | Chat history loaded from server; clear chat starts a new `conversationId` |
-| **4** | Conversation persists across reloads (planned) |
-| **5** | Confirmation dialogs before writes (planned) |
-| **6** | Polish — widget, mobile, empty states (planned; core route exists from Phase 1) |
+| **4** | Conversation persists across reloads (`conversationId` + server hydrate) |
+| **5** | Confirmation cards before writes (create, status, description, assign) |
+| **6** | Starter prompts, mobile popup sheet, memory copy on `/assistant` |
 | **7** | Demo-friendly labels for eval scenarios (planned) |
 
 **AI Phase 6** in the roadmap remains the **UX hardening** milestone, not the first time users see a chat screen.

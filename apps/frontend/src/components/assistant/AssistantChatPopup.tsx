@@ -73,7 +73,7 @@ export default function AssistantChatPopup() {
       />
       <PanelShell
         ref={panelRef}
-        className="fixed bottom-24 right-4 z-[70] flex h-[min(32rem,70vh)] w-[min(100vw-2rem,22rem)] flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 shadow-2xl shadow-indigo-500/10 backdrop-blur-xl animate-fade-up dark:border-slate-700 dark:bg-slate-950/95 sm:bottom-28 sm:right-6 sm:w-96 xl:right-6"
+        className="fixed inset-x-0 bottom-0 z-[70] flex max-h-[min(92dvh,100%)] flex-col overflow-hidden rounded-t-2xl border border-slate-200/80 bg-white/95 shadow-2xl shadow-indigo-500/10 backdrop-blur-xl animate-fade-up dark:border-slate-700 dark:bg-slate-950/95 max-sm:rounded-b-none sm:inset-x-auto sm:bottom-28 sm:right-6 sm:left-auto sm:h-[min(32rem,70vh)] sm:max-h-[70vh] sm:w-[min(100vw-2rem,24rem)] sm:rounded-2xl lg:w-96"
         role="dialog"
         aria-label="Chaser chat"
       >
