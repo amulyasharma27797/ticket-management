@@ -10,12 +10,14 @@ import {
 import type { Comment } from "../api/commentTypes";
 import { createComment, fetchComments } from "../api/comments";
 import {
+  assignTicket,
   fetchTicket,
   updateTicketDescription,
   updateTicketPriority,
   updateTicketStatus,
   updateTicketTitle,
 } from "../api/tickets";
+import { fetchTeamMembers, type TeamMember } from "../api/users";
 import Modal from "../components/ui/Modal";
 import Select from "../components/ui/Select";
 import ErrorAlert, { FieldErrorsNotice } from "../components/ui/ErrorAlert";
@@ -27,11 +29,13 @@ import TicketDisplayId from "../components/tickets/TicketDisplayId";
 import { useAuth } from "../hooks/useAuth";
 import { useToast } from "../hooks/useToast";
 import { getErrorMessage, inputClassName, parseApiError } from "../utils/authErrors";
-import { canChangeTicketStatusOnDetail } from "../utils/ticketPermissions";
+import { canChangeTicketStatusOnDetail, canManageTicketAssignee } from "../utils/ticketPermissions";
+import { teamMemberRoleLabel } from "../utils/teamMembers";
 import { getStatusSelectOptions } from "../utils/ticketTransitions";
 
 const PRIORITIES: TicketPriority[] = ["low", "medium", "high", "critical"];
 const SUCCESS_REDIRECT_MS = 1500;
+const UNASSIGNED_ASSIGNEE = "";
 
 function detailInputClassName(hasError: boolean): string {
   return `${inputClassName(hasError)} bg-slate-50 dark:bg-slate-900/80`;
@@ -42,12 +46,14 @@ export default function TicketDetailPage() {
   const { user } = useAuth();
   const { showToast } = useToast();
   const { ticketId } = useParams<{ ticketId: string }>();
-  const canChangeStatus = canChangeTicketStatusOnDetail(user);
   const [ticket, setTicket] = useState<Ticket | null>(null);
+  const canChangeStatus = canChangeTicketStatusOnDetail(user, ticket);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<TicketPriority>("medium");
   const [status, setStatus] = useState<TicketStatus>("open");
+  const [assignedToId, setAssignedToId] = useState<string>(UNASSIGNED_ASSIGNEE);
+  const [assignableMembers, setAssignableMembers] = useState<TeamMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -68,6 +74,7 @@ export default function TicketDetailPage() {
         setDescription(data.description);
         setPriority(data.priority);
         setStatus(data.status);
+        setAssignedToId(data.assignedToId ?? UNASSIGNED_ASSIGNEE);
       })
       .catch((err) => setError(getErrorMessage(err, "Failed to load ticket")))
       .finally(() => setLoading(false));
@@ -81,6 +88,18 @@ export default function TicketDetailPage() {
       .catch((err) => setCommentsError(getErrorMessage(err, "Failed to load comments")))
       .finally(() => setCommentsLoading(false));
   }, [ticketId]);
+
+  const canManageAssignee = canManageTicketAssignee(user, ticket);
+
+  useEffect(() => {
+    if (!canManageAssignee) {
+      setAssignableMembers([]);
+      return;
+    }
+    fetchTeamMembers()
+      .then(setAssignableMembers)
+      .catch(() => setAssignableMembers([]));
+  }, [canManageAssignee]);
 
   useEffect(() => {
     if (!showSuccessModal) return;
@@ -106,11 +125,14 @@ export default function TicketDetailPage() {
     if (!ticketId || !ticket) return;
 
     const statusChanged = canChangeStatus && status !== ticket.status;
+    const assigneeChanged =
+      canManageAssignee &&
+      (assignedToId || UNASSIGNED_ASSIGNEE) !== (ticket.assignedToId ?? UNASSIGNED_ASSIGNEE);
     const hasContentChanges =
       title !== ticket.title ||
       description !== ticket.description ||
       priority !== ticket.priority;
-    const hasChanges = statusChanged || hasContentChanges;
+    const hasChanges = statusChanged || hasContentChanges || assigneeChanged;
 
     if (!hasChanges) {
       setError("No changes to save.");
@@ -137,7 +159,14 @@ export default function TicketDetailPage() {
           updated = await updateTicketPriority(ticketId, priority);
         }
       }
+      if (assigneeChanged) {
+        updated = await assignTicket(
+          ticketId,
+          assignedToId === UNASSIGNED_ASSIGNEE ? null : assignedToId,
+        );
+      }
       setTicket(updated);
+      setAssignedToId(updated.assignedToId ?? UNASSIGNED_ASSIGNEE);
       setShowSuccessModal(true);
       showToast("Ticket updated successfully.");
     } catch (err) {
@@ -262,6 +291,34 @@ export default function TicketDetailPage() {
                 ) : null}
               </label>
             ) : null}
+
+            <div className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <span>Assignee</span>
+              {canManageAssignee ? (
+                <Select
+                  value={assignedToId}
+                  onChange={(value) => {
+                    setAssignedToId(value);
+                    clearFieldError("assignedToId");
+                    setError(null);
+                  }}
+                  options={[
+                    { value: UNASSIGNED_ASSIGNEE, label: "Unassigned" },
+                    ...assignableMembers.map((member) => ({
+                      value: member.id,
+                      label: `${member.name} (${teamMemberRoleLabel(member.role)})`,
+                    })),
+                  ]}
+                  className="mt-1"
+                  hasError={Boolean(fieldErrors.assignedToId)}
+                  aria-invalid={Boolean(fieldErrors.assignedToId)}
+                />
+              ) : (
+                <p className="mt-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100">
+                  {ticket.assignedToName ?? "Unassigned"}
+                </p>
+              )}
+            </div>
 
             <label className="block text-sm font-medium text-slate-700">
               Title

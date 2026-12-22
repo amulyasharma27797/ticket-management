@@ -10,6 +10,7 @@ import {
 import AssistantMessageContent from "./AssistantMessageContent";
 import AssistantMessageSources from "./AssistantMessageSources";
 import AssistantToolStatus from "./AssistantToolStatus";
+import AssistantPendingActionCard from "./AssistantPendingAction";
 import AssistantRagIngestControl from "./AssistantRagIngestControl";
 import { inputClassName } from "../../utils/authErrors";
 
@@ -72,6 +73,9 @@ export default function AssistantChatPanel({
     bottomRef,
     sendMessage,
     clearChat,
+    activePending,
+    confirmPendingAction,
+    cancelPendingAction,
   } = useAssistantChatContext();
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -182,6 +186,16 @@ export default function AssistantChatPanel({
           </div>
         ))}
         {sending ? <TypingIndicator /> : null}
+        {activePending ? (
+          <div className="flex max-w-[90%] justify-start">
+            <AssistantPendingActionCard
+              pending={activePending}
+              disabled={sending}
+              onConfirm={confirmPendingAction}
+              onCancel={cancelPendingAction}
+            />
+          </div>
+        ) : null}
         <div ref={bottomRef} />
       </div>
 

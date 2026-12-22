@@ -25,7 +25,7 @@ describe("assistant api", () => {
       ),
     );
 
-    const result = await postAssistantChat("Hi");
+    const result = await postAssistantChat("Hi", {});
     expect(result.reply).toBe("Hello");
     expect(fetch).toHaveBeenCalledWith(
       expect.stringContaining("/assistant/chat"),

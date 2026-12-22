@@ -9,7 +9,13 @@ from app.ai.knowledge_base import knowledge_base_status
 from app.ai.memory.service import ConversationMemoryService
 from app.ai.rag.ingest import IngestError, ingest_knowledge_base
 from app.ai.rag.status import rag_status
-from app.ai.schemas import AssistantChatRequest, AssistantConversationData, AssistantStoredMessage
+from app.ai.agent.pending import get_pending_action
+from app.ai.schemas import (
+    AssistantChatRequest,
+    AssistantConversationData,
+    AssistantStoredMessage,
+    parse_pending_action,
+)
 from app.core.config import settings
 from app.core.deps import get_current_user, get_db, require_admin
 from app.core.exceptions import AppException, ServiceUnavailableError
@@ -39,13 +45,22 @@ def assistant_health(db: Session = Depends(get_db)) -> dict:
     return success_response(
         {
             "status": "ok",
-            "phase": "memory",
+            "phase": "agent",
+            "orchestrator": "langgraph",
             "memory": {
                 "schemaReady": schema_ready,
                 "summarize_over": settings.assistant_memory_summarize_over,
                 "keep_recent": settings.assistant_memory_keep_recent,
             },
-            "mcp": {"ticket_lookup": True},
+            "mcp": {
+                "ticket_lookup": True,
+                "ticket_writes_confirm": [
+                    "create_ticket",
+                    "update_status",
+                    "update_description",
+                    "assign_ticket",
+                ],
+            },
             "knowledge_base": kb,
             "llm": {
                 "provider": settings.llm_provider,
@@ -69,6 +84,8 @@ def get_assistant_conversation(
 ) -> dict:
     conversation = memory.resolve_conversation(current_user, conversation_id)
     messages = memory.list_messages(conversation.id)
+    pending_raw = get_pending_action(conversation)
+    pending = parse_pending_action(pending_raw)
     data = AssistantConversationData(
         conversation_id=conversation.id,
         messages=[
@@ -80,6 +97,7 @@ def get_assistant_conversation(
             )
             for message in messages
         ],
+        pending_action=pending,
     )
     return success_response(data.model_dump(by_alias=True))
 
@@ -103,6 +121,8 @@ def assistant_chat(
         current_user,
         payload.message,
         conversation_id=payload.conversation_id,
+        confirm_action_id=payload.confirm_action_id,
+        cancel_pending=payload.cancel_pending_action,
     )
     return success_response(result.model_dump(by_alias=True))
 

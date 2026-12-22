@@ -7,7 +7,7 @@ import TicketCard from "./TicketCard";
 
 type KanbanBoardProps = {
   tickets: Ticket[];
-  canDrag?: boolean;
+  canDragTicket?: (ticket: Ticket) => boolean;
   onStatusChange?: (ticketId: string, status: TicketStatus) => void;
   updatingTicketId?: string | null;
 };
@@ -34,7 +34,7 @@ function columnStateClass({
 
 export default function KanbanBoard({
   tickets,
-  canDrag = false,
+  canDragTicket,
   onStatusChange,
   updatingTicketId = null,
 }: KanbanBoardProps) {
@@ -69,9 +69,13 @@ export default function KanbanBoard({
     return () => window.clearTimeout(timer);
   }, [successColumnId]);
 
+  function canDrag(ticket: Ticket | null): boolean {
+    return Boolean(ticket && canDragTicket?.(ticket));
+  }
+
   function isValidDropTarget(columnStatus: TicketStatus): boolean {
     const activeDraggedTicket = getActiveDraggedTicket();
-    if (!activeDraggedTicket) return false;
+    if (!activeDraggedTicket || !canDrag(activeDraggedTicket)) return false;
     return canTransitionStatus(activeDraggedTicket.status, columnStatus);
   }
 
@@ -80,7 +84,7 @@ export default function KanbanBoard({
     columnStatus: TicketStatus,
     columnId: string,
   ) {
-    if (!canDrag || !isValidDropTarget(columnStatus)) return;
+    if (!isValidDropTarget(columnStatus)) return;
     event.preventDefault();
     event.stopPropagation();
     event.dataTransfer.dropEffect = "move";
@@ -92,14 +96,14 @@ export default function KanbanBoard({
     event.stopPropagation();
     setDragOverColumnId(null);
 
-    if (!canDrag || !onStatusChange) return;
+    if (!onStatusChange) return;
 
     const ticketId =
       event.dataTransfer.getData(TICKET_DRAG_TYPE) || event.dataTransfer.getData("text/plain");
     if (!ticketId) return;
 
     const ticket = tickets.find((item) => item.id === ticketId);
-    if (!ticket || !canTransitionStatus(ticket.status, status)) return;
+    if (!ticket || !canDrag(ticket) || !canTransitionStatus(ticket.status, status)) return;
 
     draggedTicketIdRef.current = null;
     setDraggedTicketId(null);
@@ -203,7 +207,7 @@ export default function KanbanBoard({
                     >
                       <TicketCard
                         ticket={ticket}
-                        canDrag={canDrag}
+                        canDrag={canDragTicket?.(ticket) ?? false}
                         statusUpdating={updatingTicketId === ticket.id}
                         onDragStartTicket={handleDragStartTicket}
                         onDragEndTicket={handleDragEndTicket}

@@ -5,6 +5,7 @@ from app.models.ticket import Ticket
 from app.utils.ticket_display import ticket_display_id
 
 _TCK_NUMERIC = re.compile(r"\bTCK-(\d{4,5})\b", re.IGNORECASE)
+_BARE_DISPLAY_NUM = re.compile(r"\b#?(1\d{3}|[2-9]\d{3})\b")
 _UUID = re.compile(
     r"\b[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\b",
     re.IGNORECASE,
@@ -14,9 +15,39 @@ _TICKET_INTENT = re.compile(
     re.IGNORECASE,
 )
 
+DISPLAY_NUM_MIN = 1000
+DISPLAY_NUM_MAX = 99999
+
+
+def clean_ticket_ref_value(value: object | None) -> str:
+    if value is None:
+        return ""
+    text = str(value).strip()
+    if text.lower() in {"", "none", "null", "n/a", "it", "this"}:
+        return ""
+    return text
+
 
 def ticket_display_id_for(ticket: Ticket) -> str:
     return ticket_display_id(ticket.id)
+
+
+def normalize_ticket_display_ref(raw: str) -> str:
+    """Accept TCK-####, bare display numbers (e.g. 8463), or pass through UUIDs unchanged."""
+    text = raw.strip()
+    if not text:
+        return text
+    if parse_uuid(text) is not None:
+        return text
+    upper = text.upper()
+    if upper.startswith("TCK-"):
+        return upper
+    digits = text.lstrip("#")
+    if digits.isdigit():
+        value = int(digits)
+        if DISPLAY_NUM_MIN <= value <= DISPLAY_NUM_MAX:
+            return f"TCK-{value}"
+    return text
 
 
 def extract_ticket_lookup_tokens(message: str) -> list[str]:
@@ -25,17 +56,21 @@ def extract_ticket_lookup_tokens(message: str) -> list[str]:
     tokens: list[str] = []
 
     def add(raw: str) -> None:
-        key = raw.strip()
-        if not key:
-            return
-        normalized = key.upper() if key.upper().startswith("TCK-") else key
-        if normalized in seen:
+        if parse_uuid(raw.strip()) is not None:
+            key = raw.strip()
+            normalized = key.lower()
+        else:
+            normalized = normalize_ticket_display_ref(raw)
+            key = normalized
+        if not key or normalized in seen:
             return
         seen.add(normalized)
-        tokens.append(key if key.upper().startswith("TCK-") else normalized)
+        tokens.append(key if parse_uuid(key) else normalized)
 
     for match in _TCK_NUMERIC.finditer(message):
         add(match.group(0))
+    for match in _BARE_DISPLAY_NUM.finditer(message):
+        add(match.group(1))
     for match in _UUID.finditer(message):
         add(match.group(0))
 

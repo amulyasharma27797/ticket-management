@@ -38,10 +38,10 @@ def test_not_found_envelope(client: TestClient) -> None:
 
 
 def test_forbidden_envelope(client: TestClient, auth_headers) -> None:
-    headers = auth_headers()
+    owner_headers = auth_headers()
     create_response = client.post(
         "/api/v1/tickets",
-        headers=headers,
+        headers=owner_headers,
         json={
             "title": "Forbidden status test",
             "description": "Testing forbidden status change from regular user.",
@@ -50,9 +50,10 @@ def test_forbidden_envelope(client: TestClient, auth_headers) -> None:
     )
     ticket_id = create_response.json()["data"]["id"]
 
+    other_headers = auth_headers()
     response = client.patch(
         f"/api/v1/tickets/{ticket_id}/status",
-        headers=headers,
+        headers=other_headers,
         json={"status": "in_progress"},
     )
 

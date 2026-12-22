@@ -11,6 +11,49 @@ export type AssistantIngestResponse = {
   chunks: number;
 };
 
+export type PendingCreateTicket = {
+  actionId: string;
+  kind: "create_ticket";
+  title: string;
+  description: string;
+  priority: string;
+};
+
+export type PendingUpdateStatus = {
+  actionId: string;
+  kind: "update_status";
+  ticketId: string;
+  ticketDisplayId: string;
+  ticketTitle: string;
+  currentStatus: string;
+  newStatus: string;
+};
+
+export type PendingUpdateDescription = {
+  actionId: string;
+  kind: "update_description";
+  ticketId: string;
+  ticketDisplayId: string;
+  ticketTitle: string;
+  newDescription: string;
+};
+
+export type PendingAssignTicket = {
+  actionId: string;
+  kind: "assign_ticket";
+  ticketId: string;
+  ticketDisplayId: string;
+  ticketTitle: string;
+  assigneeId: string;
+  assigneeName: string;
+};
+
+export type AssistantPendingAction =
+  | PendingCreateTicket
+  | PendingUpdateStatus
+  | PendingUpdateDescription
+  | PendingAssignTicket;
+
 export type AssistantChatResponse = {
   reply: string;
   model: string;
@@ -18,6 +61,8 @@ export type AssistantChatResponse = {
   citations: AssistantCitation[];
   tool_status?: string[];
   conversationId: string;
+  pendingAction?: AssistantPendingAction | null;
+  route?: string | null;
 };
 
 export type AssistantStoredMessage = {
@@ -30,6 +75,7 @@ export type AssistantStoredMessage = {
 export type AssistantConversationResponse = {
   conversationId: string;
   messages: AssistantStoredMessage[];
+  pendingAction?: AssistantPendingAction | null;
 };
 
 export type AssistantHealth = {
@@ -72,4 +118,5 @@ export type ChatMessage = {
   content: string;
   citations?: AssistantCitation[];
   toolStatus?: string[];
+  pendingAction?: AssistantPendingAction | null;
 };

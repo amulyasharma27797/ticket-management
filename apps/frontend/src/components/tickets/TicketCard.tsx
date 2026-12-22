@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import type { Ticket } from "../../api/ticketTypes";
 import { TICKET_DRAG_TYPE } from "../../utils/kanbanColumns";
+import { userInitials } from "../../utils/userInitials";
 import PriorityBadge from "./PriorityBadge";
 import TicketDisplayId from "./TicketDisplayId";
 
@@ -13,15 +14,6 @@ type TicketCardProps = {
   onDragStartTicket?: (ticketId: string) => void;
   onDragEndTicket?: () => void;
 };
-
-function initialsFromTitle(title: string): string {
-  return title
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
-}
 
 function createDragGhost(source: HTMLElement): HTMLElement {
   const rect = source.getBoundingClientRect();
@@ -77,6 +69,9 @@ export default function TicketCard({
     navigate(`/tickets/${ticket.id}`);
   }
 
+  const assigneeName = ticket.assignedToName?.trim() || null;
+  const assigneeTitle = assigneeName ?? "Unassigned";
+
   return (
     <article
       draggable={canDrag && !statusUpdating}
@@ -114,10 +109,15 @@ export default function TicketCard({
             </svg>
           </div>
           <div
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-slate-700 to-slate-900 text-[10px] font-bold text-white"
-            title="Assignee"
+            className={`flex h-8 w-8 items-center justify-center rounded-full text-[10px] font-bold ${
+              assigneeName
+                ? "bg-gradient-to-br from-slate-700 to-slate-900 text-white"
+                : "border border-dashed border-slate-300 bg-slate-100 text-slate-400 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-500"
+            }`}
+            title={assigneeTitle}
+            aria-label={`Assignee: ${assigneeTitle}`}
           >
-            {initialsFromTitle(ticket.title)}
+            {assigneeName ? userInitials(assigneeName) : "—"}
           </div>
         </div>
 

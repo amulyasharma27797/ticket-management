@@ -37,6 +37,7 @@ export type Ticket = {
   priority: TicketPriority;
   status: TicketStatus;
   assignedToId: string | null;
+  assignedToName?: string | null;
   createdById: string;
   createdAt: string;
   updatedAt: string;
