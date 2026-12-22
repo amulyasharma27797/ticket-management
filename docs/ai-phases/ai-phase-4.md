@@ -58,5 +58,6 @@ sequenceDiagram
 | Field | Value |
 |-------|--------|
 | **Branch** | `cursor/aiphase-4-memory` |
-| **Status** | Complete |
+| **PR** | [#20](https://github.com/amulyasharma27797/ticket-management/pull/20) |
+| **Status** | Complete (merged) |
 | **Tests** | `test_assistant_memory.py`, `test_memory_summarize.py` |
