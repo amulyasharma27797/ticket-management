@@ -20,8 +20,17 @@ def build_system_prompt(
     retrieved_context: str | None = None,
     *,
     ticket_tool_context: str | None = None,
+    conversation_memory: str | None = None,
 ) -> str:
     sections = [BASE_SYSTEM_PROMPT]
+
+    memory = (conversation_memory or "").strip()
+    if memory:
+        sections.append(
+            "## Conversation memory (earlier turns in this chat)\n\n"
+            f"{memory}\n\n"
+            "Use this for continuity; prefer live tool/RAG data for ticket facts and policy."
+        )
 
     if ticket_tool_context:
         sections.append(ticket_tool_context)

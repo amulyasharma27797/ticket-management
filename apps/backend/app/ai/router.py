@@ -1,12 +1,17 @@
-from fastapi import APIRouter, Depends
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
 from app.ai.chat_service import ChatService, get_chat_service
 from app.ai.knowledge_base import knowledge_base_status
+from app.ai.memory.service import ConversationMemoryService
 from app.ai.rag.ingest import IngestError, ingest_knowledge_base
 from app.ai.rag.status import rag_status
-from app.ai.schemas import AssistantChatRequest
+from app.ai.schemas import AssistantChatRequest, AssistantConversationData, AssistantStoredMessage
 from app.core.config import settings
-from app.core.deps import get_current_user, require_admin
+from app.core.deps import get_current_user, get_db, require_admin
 from app.core.exceptions import AppException, ServiceUnavailableError
 from app.core.responses import success_response
 from app.models.user import User
@@ -14,14 +19,32 @@ from app.models.user import User
 router = APIRouter(prefix="/assistant", tags=["assistant"])
 
 
+def get_memory_service(db: Session = Depends(get_db)) -> ConversationMemoryService:
+    return ConversationMemoryService(db)
+
+
+def _memory_schema_ready(db: Session) -> bool:
+    try:
+        db.execute(text("SELECT 1 FROM assistant_conversations LIMIT 1"))
+        return True
+    except Exception:
+        return False
+
+
 @router.get("/health")
-def assistant_health() -> dict:
+def assistant_health(db: Session = Depends(get_db)) -> dict:
     kb = knowledge_base_status()
     rag = rag_status()
+    schema_ready = _memory_schema_ready(db)
     return success_response(
         {
             "status": "ok",
-            "phase": "mcp",
+            "phase": "memory",
+            "memory": {
+                "schemaReady": schema_ready,
+                "summarize_over": settings.assistant_memory_summarize_over,
+                "keep_recent": settings.assistant_memory_keep_recent,
+            },
             "mcp": {"ticket_lookup": True},
             "knowledge_base": kb,
             "llm": {
@@ -38,14 +61,50 @@ def assistant_health() -> dict:
     )
 
 
+@router.get("/conversation")
+def get_assistant_conversation(
+    conversation_id: UUID | None = Query(default=None, alias="conversationId"),
+    current_user: User = Depends(get_current_user),
+    memory: ConversationMemoryService = Depends(get_memory_service),
+) -> dict:
+    conversation = memory.resolve_conversation(current_user, conversation_id)
+    messages = memory.list_messages(conversation.id)
+    data = AssistantConversationData(
+        conversation_id=conversation.id,
+        messages=[
+            AssistantStoredMessage(
+                id=message.id,
+                role=message.role.value,
+                content=message.content,
+                created_at=message.created_at,
+            )
+            for message in messages
+        ],
+    )
+    return success_response(data.model_dump(by_alias=True))
+
+
+@router.post("/conversation/reset")
+def reset_assistant_conversation(
+    current_user: User = Depends(get_current_user),
+    memory: ConversationMemoryService = Depends(get_memory_service),
+) -> dict:
+    conversation = memory.start_new_conversation(current_user)
+    return success_response({"conversationId": str(conversation.id)})
+
+
 @router.post("/chat")
 def assistant_chat(
     payload: AssistantChatRequest,
     current_user: User = Depends(get_current_user),
     chat_service: ChatService = Depends(get_chat_service),
 ) -> dict:
-    result = chat_service.chat(current_user, payload.message)
-    return success_response(result.model_dump())
+    result = chat_service.chat(
+        current_user,
+        payload.message,
+        conversation_id=payload.conversation_id,
+    )
+    return success_response(result.model_dump(by_alias=True))
 
 
 @router.post("/ingest")

@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     rag_top_k: int = 4
     # Chroma cosine distance: lower = more similar; chunks above this are treated as non-RAG turns.
     rag_max_distance: float = 0.48
+    assistant_memory_summarize_over: int = 12
+    assistant_memory_keep_recent: int = 6
 
     @property
     def cors_origin_list(self) -> list[str]:

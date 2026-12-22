@@ -18,6 +18,7 @@ describe("assistant api", () => {
             model: "gpt-4o-mini",
             provider: "openai",
             citations: [],
+            conversationId: "11111111-1111-4111-8111-111111111111",
           },
         }),
         { status: 200, headers: { "Content-Type": "application/json" } },

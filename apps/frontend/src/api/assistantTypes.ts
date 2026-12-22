@@ -17,11 +17,31 @@ export type AssistantChatResponse = {
   provider: string;
   citations: AssistantCitation[];
   tool_status?: string[];
+  conversationId: string;
+};
+
+export type AssistantStoredMessage = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  createdAt: string;
+};
+
+export type AssistantConversationResponse = {
+  conversationId: string;
+  messages: AssistantStoredMessage[];
 };
 
 export type AssistantHealth = {
   status: string;
   phase: string;
+  memory?: {
+    schemaReady?: boolean;
+    summarize_over?: number;
+    summarizeOver?: number;
+    keep_recent?: number;
+    keepRecent?: number;
+  };
   knowledge_base: {
     configured: boolean;
     path: string;

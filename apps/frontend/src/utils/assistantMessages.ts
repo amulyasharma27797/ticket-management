@@ -3,7 +3,10 @@ import type { ChatMessage } from "../api/assistantTypes";
 
 export const ASSISTANT_DISPLAY_NAME = "Chaser";
 
+/** @deprecated Server-side memory (AI Phase 4); kept for one-time migration reads only. */
 export const ASSISTANT_MESSAGES_STORAGE_KEY = "ticketflow-assistant-messages";
+
+export const ASSISTANT_CONVERSATION_STORAGE_KEY = "ticketflow-assistant-conversation-id";
 
 const CHASER_GREETING_ID = "chaser-session-greeting";
 
@@ -29,6 +32,19 @@ export function initialAssistantMessages(
     return normalizeChatMessages(stored);
   }
   return [buildChaserGreetingMessage(userName)];
+}
+
+/** Read legacy sessionStorage thread once, then drop it. */
+export function consumeLegacyStoredMessages(): ChatMessage[] {
+  try {
+    const raw = sessionStorage.getItem(ASSISTANT_MESSAGES_STORAGE_KEY);
+    if (!raw) return [];
+    sessionStorage.removeItem(ASSISTANT_MESSAGES_STORAGE_KEY);
+    const parsed = JSON.parse(raw) as ChatMessage[];
+    return Array.isArray(parsed) ? normalizeChatMessages(parsed) : [];
+  } catch {
+    return [];
+  }
 }
 
 const REPLIES_BY_CODE: Record<string, string> = {

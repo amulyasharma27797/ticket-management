@@ -66,6 +66,8 @@ export default function AssistantChatPanel({
     draft,
     setDraft,
     sending,
+    historyLoading,
+    memoryReady,
     llmReady,
     bottomRef,
     sendMessage,
@@ -137,6 +139,13 @@ export default function AssistantChatPanel({
         </div>
       ) : null}
 
+      {memoryReady === false ? (
+        <p className="mx-3 mt-3 shrink-0 rounded-xl border border-amber-200/80 bg-amber-50/90 px-3 py-2 text-xs leading-relaxed text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-100">
+          Chaser memory tables are missing. Restart the backend (or run{" "}
+          <code className="rounded bg-amber-100 px-1 dark:bg-amber-900/60">alembic upgrade head</code>
+          ) so migrations apply, then refresh this page.
+        </p>
+      ) : null}
       {llmReady === false ? (
         <p className="mx-3 mt-3 shrink-0 rounded-xl border border-violet-200/80 bg-violet-50/90 px-3 py-2 text-xs leading-relaxed text-violet-900 dark:border-violet-900/50 dark:bg-violet-950/40 dark:text-violet-100">
           {ASSISTANT_WARMING_UP_HINT}
@@ -146,6 +155,7 @@ export default function AssistantChatPanel({
       <div
         className={`app-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto p-3 ${compact ? "" : "sm:p-4"}`}
       >
+        {historyLoading ? <TypingIndicator /> : null}
         {messages.map((message) => (
           <div
             key={message.id}
@@ -191,7 +201,7 @@ export default function AssistantChatPanel({
         />
         <button
           type="submit"
-          disabled={sending || !draft.trim()}
+          disabled={sending || !draft.trim() || !memoryReady}
           className="rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 px-3.5 py-2 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-50"
         >
           Send
