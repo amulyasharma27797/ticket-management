@@ -2,7 +2,12 @@ from dataclasses import dataclass
 from enum import Enum
 from uuid import UUID
 
-from app.ai.mcp.refs import extract_ticket_lookup_tokens, message_requests_ticket_lookup, parse_uuid
+from app.ai.mcp.refs import (
+    extract_ticket_lookup_tokens,
+    message_requests_ticket_lookup,
+    normalize_ticket_display_ref,
+    parse_uuid,
+)
 from app.utils.ticket_display import ticket_display_id
 from app.core.exceptions import ForbiddenError, NotFoundError
 from app.models.user import User
@@ -48,7 +53,7 @@ def run_ticket_lookups(
 
 def _lookup_one(ticket_service: TicketService, user: User, token: str) -> TicketToolResult:
     display_hint = token.upper() if token.upper().startswith("TCK-") else token
-    ticket_id = _resolve_ticket_id(ticket_service, user, token)
+    ticket_id = resolve_ticket_id(ticket_service, user, token)
     if ticket_id is None:
         return TicketToolResult(
             ref=token,
@@ -87,14 +92,15 @@ def _lookup_one(ticket_service: TicketService, user: User, token: str) -> Ticket
     )
 
 
-def _resolve_ticket_id(ticket_service: TicketService, user: User, token: str) -> UUID | None:
+def resolve_ticket_id(ticket_service: TicketService, user: User, token: str) -> UUID | None:
     as_uuid = parse_uuid(token)
     if as_uuid is not None:
         return as_uuid
 
-    display = token.strip().upper()
-    if not display.startswith("TCK-"):
+    display = normalize_ticket_display_ref(token)
+    if not display.upper().startswith("TCK-"):
         return None
+    display = display.upper()
 
     tickets, _total = ticket_service.tickets.list_visible(user, limit=500, offset=0)
     for ticket in tickets:
@@ -107,9 +113,10 @@ def tool_status_line(result: TicketToolResult) -> str:
     if result.outcome == TicketToolOutcome.OK and result.ticket is not None:
         title = result.ticket.title.strip()
         short = title if len(title) <= 48 else f"{title[:45].rstrip()}…"
+        assignee = result.ticket.assigned_to_name or "unassigned"
         return (
             f"Looked up {result.display_id} — {result.ticket.status.value}, "
-            f"{result.ticket.priority.value} priority · {short}"
+            f"{result.ticket.priority.value} priority, assignee: {assignee} · {short}"
         )
     if result.outcome == TicketToolOutcome.FORBIDDEN:
         return f"{result.display_id} — not allowed for your account"

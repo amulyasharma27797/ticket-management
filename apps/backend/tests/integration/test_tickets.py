@@ -160,12 +160,44 @@ def test_reassign_ticket_agent(client: TestClient) -> None:
     assert response.json()["data"]["assignedToId"] == assignee["user"]["id"]
 
 
-def test_reassign_ticket_user_forbidden(client: TestClient, auth_headers) -> None:
+def test_reassign_ticket_to_regular_user(client: TestClient) -> None:
+    admin = _register(client, role=UserRole.ADMIN)
+    assignee = _register(client, email=f"user-{uuid.uuid4().hex[:8]}@example.com")
+    ticket = _create_ticket(client, _auth_header(admin))
+
+    response = client.patch(
+        f"/api/v1/tickets/{ticket['id']}/assign",
+        headers=_auth_header(admin),
+        json={"assignedToId": assignee["user"]["id"]},
+    )
+    assert response.status_code == 200
+    assert response.json()["data"]["assignedToId"] == assignee["user"]["id"]
+
+
+def test_reassign_ticket_creator_allowed(client: TestClient, auth_headers) -> None:
     headers = auth_headers()
+    assignee = _register(
+        client, email=f"agent-{uuid.uuid4().hex[:8]}@example.com", role=UserRole.AGENT
+    )
     ticket = _create_ticket(client, headers)
     response = client.patch(
         f"/api/v1/tickets/{ticket['id']}/assign",
         headers=headers,
+        json={"assignedToId": assignee["user"]["id"]},
+    )
+    assert response.status_code == 200
+    body = response.json()["data"]
+    assert body["assignedToId"] == assignee["user"]["id"]
+    assert body["assignedToName"] == assignee["user"]["name"]
+
+
+def test_reassign_ticket_non_creator_forbidden(client: TestClient, auth_headers) -> None:
+    owner_headers = auth_headers()
+    ticket = _create_ticket(client, owner_headers)
+    other_headers = auth_headers()
+    response = client.patch(
+        f"/api/v1/tickets/{ticket['id']}/assign",
+        headers=other_headers,
         json={"assignedToId": None},
     )
     assert response.status_code == 403
@@ -300,12 +332,25 @@ def test_update_status_admin(client: TestClient) -> None:
     assert response.json()["data"]["status"] == "in_progress"
 
 
-def test_update_status_user_forbidden(client: TestClient, auth_headers) -> None:
+def test_update_status_creator_allowed(client: TestClient, auth_headers) -> None:
     headers = auth_headers()
     ticket = _create_ticket(client, headers)
     response = client.patch(
         f"/api/v1/tickets/{ticket['id']}/status",
         headers=headers,
+        json={"status": "in_progress"},
+    )
+    assert response.status_code == 200
+    assert response.json()["data"]["status"] == "in_progress"
+
+
+def test_update_status_other_user_forbidden(client: TestClient, auth_headers) -> None:
+    owner_headers = auth_headers()
+    ticket = _create_ticket(client, owner_headers)
+    other_headers = auth_headers()
+    response = client.patch(
+        f"/api/v1/tickets/{ticket['id']}/status",
+        headers=other_headers,
         json={"status": "in_progress"},
     )
     assert response.status_code == 403

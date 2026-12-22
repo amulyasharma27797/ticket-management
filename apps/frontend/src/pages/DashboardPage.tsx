@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
 import type { TicketStats } from "../api/ticketTypes";
@@ -15,6 +15,7 @@ import { useToast } from "../hooks/useToast";
 import { getErrorMessage } from "../utils/authErrors";
 import { canDragTicketOnBoard } from "../utils/ticketPermissions";
 import { canTransitionStatus } from "../utils/ticketTransitions";
+import { TICKET_LIST_REFRESH_EVENT } from "../utils/ticketListRefresh";
 
 const PAGE_SIZE = 50;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -64,7 +65,11 @@ export default function DashboardPage() {
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
 
-  const canDrag = canDragTicketOnBoard(user);
+  const canDragTicket = useCallback(
+    (ticket: Ticket) => canDragTicketOnBoard(user, ticket),
+    [user],
+  );
+  const showDragHint = useMemo(() => Boolean(user), [user]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setDebouncedSearch(search), SEARCH_DEBOUNCE_MS);
@@ -112,6 +117,15 @@ export default function DashboardPage() {
   useEffect(() => {
     loadTickets();
   }, [loadTickets]);
+
+  useEffect(() => {
+    const onTicketsChanged = () => {
+      loadTickets();
+      loadStats();
+    };
+    window.addEventListener(TICKET_LIST_REFRESH_EVENT, onTicketsChanged);
+    return () => window.removeEventListener(TICKET_LIST_REFRESH_EVENT, onTicketsChanged);
+  }, [loadTickets, loadStats]);
 
   function handleClearFilters() {
     setStatusFilter("");
@@ -176,7 +190,9 @@ export default function DashboardPage() {
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500 dark:text-slate-400">
               Track support requests across open, in-progress, pending, completed, and cancelled queues.
-              {canDrag ? " Drag a ticket card to another column to change its status." : ""}
+              {showDragHint
+                ? " Drag tickets you can update to another column to change status (your tickets, or any ticket if you're an agent/admin)."
+                : ""}
             </p>
           </div>
           <Link to="/tickets/new" className="btn-primary shrink-0 self-start">
@@ -256,7 +272,7 @@ export default function DashboardPage() {
             ) : (
               <KanbanBoard
                 tickets={tickets}
-                canDrag={canDrag}
+                canDragTicket={canDragTicket}
                 onStatusChange={handleStatusChange}
                 updatingTicketId={updatingTicketId}
               />

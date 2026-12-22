@@ -105,10 +105,11 @@ class TicketService:
     def update_status(
         self, current_user: User, ticket_id: UUID, payload: TicketStatusUpdateRequest
     ) -> TicketResponse:
-        if current_user.role not in {UserRole.ADMIN, UserRole.AGENT}:
-            raise ForbiddenError("Only admins and agents can change ticket status")
-
         ticket = self._get_visible_ticket(current_user, ticket_id)
+        if not self._can_change_status(current_user, ticket):
+            raise ForbiddenError(
+                "Only admins, agents, or the ticket creator can change ticket status"
+            )
         validate_status_transition(ticket.status, payload.status)
         ticket.status = payload.status
         return self._to_response(self.tickets.save(ticket))
@@ -116,17 +117,19 @@ class TicketService:
     def assign_ticket(
         self, current_user: User, ticket_id: UUID, payload: TicketAssignRequest
     ) -> TicketResponse:
-        if current_user.role == UserRole.USER:
-            raise ForbiddenError("Only agents and admins can reassign tickets")
-
-        ticket = self._get_editable_ticket(current_user, ticket_id, allow_assignee=True)
+        ticket = self._get_visible_ticket(current_user, ticket_id)
+        self._ensure_editable(ticket)
+        if not self._can_reassign_ticket(current_user, ticket):
+            raise ForbiddenError(
+                "Only admins, agents, or the ticket creator can change the assignee"
+            )
 
         if payload.assigned_to_id is not None:
             assignee = self.users.get_by_id(payload.assigned_to_id)
             if assignee is None:
                 raise NotFoundError("Assignee not found")
-            if assignee.role not in {UserRole.AGENT, UserRole.ADMIN}:
-                raise ForbiddenError("Tickets can only be assigned to agents or admins")
+            if assignee.role not in {UserRole.USER, UserRole.AGENT, UserRole.ADMIN}:
+                raise ForbiddenError("Assignee must be a registered user")
 
         ticket.assigned_to_id = payload.assigned_to_id
         return self._to_response(self.tickets.save(ticket))
@@ -151,6 +154,16 @@ class TicketService:
             return True
         return ticket.created_by_id == current_user.id or ticket.assigned_to_id == current_user.id
 
+    def _can_change_status(self, current_user: User, ticket: Ticket) -> bool:
+        if current_user.role in {UserRole.ADMIN, UserRole.AGENT}:
+            return True
+        return ticket.created_by_id == current_user.id
+
+    def _can_reassign_ticket(self, current_user: User, ticket: Ticket) -> bool:
+        if current_user.role in {UserRole.ADMIN, UserRole.AGENT}:
+            return True
+        return ticket.created_by_id == current_user.id
+
     def _can_edit(
         self, current_user: User, ticket: Ticket, *, allow_assignee: bool = False
     ) -> bool:
@@ -166,6 +179,11 @@ class TicketService:
 
     def _to_response(self, ticket: Ticket) -> TicketResponse:
         comment_count = self.tickets.get_comment_count(ticket.id)
+        assigned_to_name: str | None = None
+        if ticket.assigned_to_id is not None:
+            assignee = self.users.get_by_id(ticket.assigned_to_id)
+            if assignee is not None:
+                assigned_to_name = assignee.name
         return TicketResponse.model_validate(
             {
                 "id": ticket.id,
@@ -174,6 +192,7 @@ class TicketService:
                 "priority": ticket.priority,
                 "status": ticket.status,
                 "assigned_to_id": ticket.assigned_to_id,
+                "assigned_to_name": assigned_to_name,
                 "created_by_id": ticket.created_by_id,
                 "created_at": ticket.created_at,
                 "updated_at": ticket.updated_at,

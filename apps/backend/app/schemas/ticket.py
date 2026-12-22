@@ -72,6 +72,7 @@ class TicketResponse(BaseModel):
     priority: TicketPriority
     status: TicketStatus
     assigned_to_id: UUID | None = Field(serialization_alias="assignedToId")
+    assigned_to_name: str | None = Field(default=None, serialization_alias="assignedToName")
     created_by_id: UUID = Field(serialization_alias="createdById")
     created_at: datetime = Field(serialization_alias="createdAt")
     updated_at: datetime = Field(serialization_alias="updatedAt")

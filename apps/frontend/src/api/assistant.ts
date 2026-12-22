@@ -10,15 +10,23 @@ export async function fetchAssistantHealth(): Promise<AssistantHealth> {
   return apiFetch<AssistantHealth>("/assistant/health");
 }
 
+export type AssistantChatOptions = {
+  conversationId?: string | null;
+  confirmActionId?: string | null;
+  cancelPendingAction?: boolean;
+};
+
 export async function postAssistantChat(
   message: string,
-  conversationId?: string | null,
+  options: AssistantChatOptions = {},
 ): Promise<AssistantChatResponse> {
   return apiFetch<AssistantChatResponse>("/assistant/chat", {
     method: "POST",
     body: JSON.stringify({
       message,
-      ...(conversationId ? { conversationId } : {}),
+      ...(options.conversationId ? { conversationId: options.conversationId } : {}),
+      ...(options.confirmActionId ? { confirmActionId: options.confirmActionId } : {}),
+      ...(options.cancelPendingAction ? { cancelPendingAction: true } : {}),
     }),
   });
 }

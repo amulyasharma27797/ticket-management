@@ -3,16 +3,12 @@ from uuid import UUID
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
+from app.ai.agent.graph import get_chaser_graph
+from app.ai.agent.pending import get_pending_action
+from app.ai.agent.runtime import AgentRuntime
 from app.ai.llm import LLMRequestError, build_llm_client
 from app.ai.memory.service import ConversationMemoryService
-from app.ai.mcp.citations import ticket_tool_citation
-from app.ai.mcp.context import format_ticket_tool_context
-from app.ai.mcp.tools import run_ticket_lookups, tool_status_line
-from app.ai.prompts import build_system_prompt
-from app.ai.rag.citations import to_assistant_citation
-from app.ai.rag.retrieve import format_context_block, retrieve_context
-from app.ai.rag.status import rag_status
-from app.ai.schemas import AssistantChatData
+from app.ai.schemas import AssistantChatData, AssistantCitation, parse_pending_action
 from app.core.config import settings
 from app.core.deps import get_db
 from app.core.exceptions import AppException, ServiceUnavailableError
@@ -22,6 +18,7 @@ from app.services.ticket_service import TicketService
 
 class ChatService:
     def __init__(self, db: Session) -> None:
+        self._db = db
         self._tickets = TicketService(db)
         self._memory = ConversationMemoryService(db)
 
@@ -31,6 +28,8 @@ class ChatService:
         message: str,
         *,
         conversation_id: UUID | None = None,
+        confirm_action_id: UUID | None = None,
+        cancel_pending: bool = False,
     ) -> AssistantChatData:
         if not settings.llm_configured:
             raise ServiceUnavailableError(
@@ -39,31 +38,24 @@ class ChatService:
 
         conversation = self._memory.resolve_conversation(user, conversation_id)
 
-        tool_results = run_ticket_lookups(self._tickets, user, message)
-        tool_status = [tool_status_line(r) for r in tool_results]
-        ticket_tool_context = format_ticket_tool_context(tool_results)
-
-        rag_ready = rag_status()["ready"]
-        retrieved = retrieve_context(message) if rag_ready else []
-        context_block = format_context_block(retrieved) if retrieved else None
-
         try:
             client = build_llm_client()
-            prior_messages = self._memory.maybe_compress_history(conversation, client)
-            history_turns = self._memory.build_llm_turns(prior_messages)
-            llm_messages: list[dict[str, str]] = [
+            runtime = AgentRuntime(
+                db=self._db,
+                user=user,
+                tickets=self._tickets,
+                memory=self._memory,
+                conversation=conversation,
+                client=client,
+            )
+            result = get_chaser_graph().invoke(
                 {
-                    "role": "system",
-                    "content": build_system_prompt(
-                        context_block,
-                        ticket_tool_context=ticket_tool_context,
-                        conversation_memory=conversation.summary,
-                    ),
+                    "message": message,
+                    "confirm_action_id": str(confirm_action_id) if confirm_action_id else None,
+                    "cancel_pending": cancel_pending,
                 },
-                *history_turns,
-                {"role": "user", "content": message},
-            ]
-            reply = client.complete(llm_messages)
+                config={"configurable": {"runtime": runtime}},
+            )
         except LLMRequestError as exc:
             raise AppException(
                 status_code=502,
@@ -71,32 +63,32 @@ class ChatService:
                 message="The assistant could not reach the language model. Try again later.",
             ) from exc
 
+        reply = str(result.get("reply") or "").strip()
+        if not reply:
+            reply = "I couldn't produce a reply for that. Please try rephrasing."
+
+        user_turn = message.strip() or "(confirmed action)"
         self._memory.record_turn(
             conversation.id,
-            user_message=message,
+            user_message=user_turn,
             assistant_message=reply,
         )
 
-        citations = (
-            [
-                to_assistant_citation(chunk, origin="rag")
-                for chunk in retrieved[: settings.rag_top_k]
-            ]
-            if retrieved
-            else []
-        )
-        for result in tool_results:
-            mcp_citation = ticket_tool_citation(result)
-            if mcp_citation is not None:
-                citations.append(mcp_citation)
+        citations = [AssistantCitation.model_validate(c) for c in result.get("citations") or []]
+        pending_raw = result.get("pending_action") if "pending_action" in result else None
+        if pending_raw is None and not cancel_pending and not confirm_action_id:
+            pending_raw = get_pending_action(conversation)
+        pending_action = parse_pending_action(pending_raw)
 
         return AssistantChatData(
             reply=reply,
             model=settings.llm_model,
             provider=settings.llm_provider,
             citations=citations,
-            tool_status=tool_status,
+            tool_status=list(result.get("tool_status") or []),
             conversation_id=conversation.id,
+            pending_action=pending_action,
+            route=str(result.get("route") or "") or None,
         )
 
 

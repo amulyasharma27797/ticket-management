@@ -7,7 +7,8 @@ import {
   resetAssistantConversation,
 } from "../api/assistant";
 import { ApiError } from "../api/client";
-import type { ChatMessage } from "../api/assistantTypes";
+import type { AssistantPendingAction, ChatMessage } from "../api/assistantTypes";
+import type { AssistantChatResponse } from "../api/assistantTypes";
 import {
   appendUserTurn,
   ASSISTANT_CONVERSATION_STORAGE_KEY,
@@ -15,6 +16,7 @@ import {
   getAssistantErrorReply,
   initialAssistantMessages,
 } from "../utils/assistantMessages";
+import { notifyTicketListChanged } from "../utils/ticketListRefresh";
 
 function newMessageId(): string {
   return crypto.randomUUID();
@@ -60,7 +62,33 @@ export function useAssistantChat(userName: string) {
   const [sending, setSending] = useState(false);
   const [llmReady, setLlmReady] = useState<boolean | null>(null);
   const [memoryReady, setMemoryReady] = useState(true);
+  const [activePending, setActivePending] = useState<AssistantPendingAction | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+
+  const applyChatResponse = useCallback((data: AssistantChatResponse, userText?: string) => {
+    setConversationId(data.conversationId);
+    persistConversationId(data.conversationId);
+    setActivePending(data.pendingAction ?? null);
+    if (userText?.trim()) {
+      const userMessage: ChatMessage = {
+        id: newMessageId(),
+        role: "user",
+        content: userText.trim(),
+      };
+      setMessages((prev) => appendUserTurn(prev, userMessage));
+    }
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: newMessageId(),
+        role: "assistant",
+        content: data.reply,
+        citations: data.citations?.length ? data.citations : undefined,
+        toolStatus: data.tool_status?.length ? data.tool_status : undefined,
+        pendingAction: data.pendingAction ?? undefined,
+      },
+    ]);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -96,6 +124,7 @@ export function useAssistantChat(userName: string) {
         }
         setConversationId(data.conversationId);
         persistConversationId(data.conversationId);
+        setActivePending(data.pendingAction ?? null);
         const restored = storedMessagesToChat(data.messages);
         setMessages(
           restored.length > 0 ? restored : [buildChaserGreetingMessage(userName)],
@@ -132,7 +161,7 @@ export function useAssistantChat(userName: string) {
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, sending]);
+  }, [messages, sending, activePending]);
 
   const sendMessage = useCallback(
     async (text: string) => {
@@ -150,7 +179,7 @@ export function useAssistantChat(userName: string) {
 
       try {
         const attemptSend = async (activeConversationId: string | null) =>
-          postAssistantChat(trimmed, activeConversationId);
+          postAssistantChat(trimmed, { conversationId: activeConversationId });
 
         let data;
         try {
@@ -164,18 +193,7 @@ export function useAssistantChat(userName: string) {
             throw error;
           }
         }
-        setConversationId(data.conversationId);
-        persistConversationId(data.conversationId);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: newMessageId(),
-            role: "assistant",
-            content: data.reply,
-            citations: data.citations?.length ? data.citations : undefined,
-            toolStatus: data.tool_status?.length ? data.tool_status : undefined,
-          },
-        ]);
+        applyChatResponse(data);
       } catch (error) {
         setMessages((prev) => [
           ...prev,
@@ -189,8 +207,58 @@ export function useAssistantChat(userName: string) {
         setSending(false);
       }
     },
-    [sending, conversationId, memoryReady],
+    [sending, conversationId, memoryReady, applyChatResponse],
   );
+
+  const confirmPendingAction = useCallback(
+    async (actionId: string) => {
+      if (sending || !memoryReady) return;
+      setSending(true);
+      try {
+        const data = await postAssistantChat("", {
+          conversationId,
+          confirmActionId: actionId,
+        });
+        applyChatResponse(data);
+        notifyTicketListChanged();
+      } catch (error) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: newMessageId(),
+            role: "assistant",
+            content: getAssistantErrorReply(error),
+          },
+        ]);
+      } finally {
+        setSending(false);
+      }
+    },
+    [sending, conversationId, memoryReady, applyChatResponse],
+  );
+
+  const cancelPendingAction = useCallback(async () => {
+    if (sending || !memoryReady) return;
+    setSending(true);
+    try {
+      const data = await postAssistantChat("", {
+        conversationId,
+        cancelPendingAction: true,
+      });
+      applyChatResponse(data);
+    } catch (error) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: newMessageId(),
+          role: "assistant",
+          content: getAssistantErrorReply(error),
+        },
+      ]);
+    } finally {
+      setSending(false);
+    }
+  }, [sending, conversationId, memoryReady, applyChatResponse]);
 
   const clearChat = useCallback(async () => {
     const greeting = buildChaserGreetingMessage(userName);
@@ -203,6 +271,7 @@ export function useAssistantChat(userName: string) {
       persistConversationId(null);
     }
     setMessages([greeting]);
+    setActivePending(null);
   }, [userName]);
 
   const appendAssistantNotice = useCallback((content: string) => {
@@ -226,6 +295,9 @@ export function useAssistantChat(userName: string) {
     sendMessage,
     clearChat,
     appendAssistantNotice,
+    activePending,
+    confirmPendingAction,
+    cancelPendingAction,
   };
 }
 

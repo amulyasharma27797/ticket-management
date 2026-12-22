@@ -16,6 +16,10 @@ def format_ticket_tool_context(results: list[TicketToolResult]) -> str | None:
                 "title": result.ticket.title,
                 "status": result.ticket.status.value,
                 "priority": result.ticket.priority.value,
+                "assigned_to_id": (
+                    str(result.ticket.assigned_to_id) if result.ticket.assigned_to_id else None
+                ),
+                "assigned_to_name": result.ticket.assigned_to_name,
                 "description_excerpt": result.ticket.description[:400],
             }
             blocks.append(json.dumps(payload, ensure_ascii=False))
