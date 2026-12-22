@@ -74,7 +74,7 @@ sequenceDiagram
 | Field | Value |
 |-------|--------|
 | **Branch** | `cursor/aiphase-5-agent` |
-| **PR** | (open) |
+| **PR** | [#21](https://github.com/amulyasharma27797/ticket-management/pull/21) |
 | **Status** | Complete |
 | **C2 scenarios** | Agent + ticket create with confirmation |
 | **Key deps** | `langgraph`, `langchain-core` (library only) |
