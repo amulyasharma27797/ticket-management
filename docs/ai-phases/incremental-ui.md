@@ -11,6 +11,6 @@ We ship **assistant UI in the same PRs as backend AI phases** instead of waiting
 | **4** | Conversation persists across reloads (`conversationId` + server hydrate) |
 | **5** | Confirmation cards before writes (create, status, description, assign) |
 | **6** | Starter prompts, mobile popup sheet, memory copy on `/assistant` |
-| **7** | Demo-friendly labels for eval scenarios (planned) |
+| **7** | C2 scenario labels on starter chips (SLA, login ticket, refund follow-up) |
 
 **AI Phase 6** in the roadmap remains the **UX hardening** milestone, not the first time users see a chat screen.

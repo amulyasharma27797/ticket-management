@@ -351,7 +351,7 @@ Per-phase write-ups (what / why / steps / layman flow diagrams): [docs/phases/](
 | **4** | **Complete** | `cursor/aiphase-4-memory` | Server conversation memory + summarization ([#20](https://github.com/amulyasharma27797/ticket-management/pull/20)) |
 | **5** | **Complete** | `cursor/aiphase-5-agent` | LangGraph agent + confirmed writes ([#21](https://github.com/amulyasharma27797/ticket-management/pull/21)) |
 | **6** | **Complete** | `cursor/aiphase-6-assistant-ui` | Assistant UX polish ([#22](https://github.com/amulyasharma27797/ticket-management/pull/22)) |
-| **7** | Planned | `cursor/aiphase-7-evals` | Tests for 12 C2 scenarios |
+| **7** | In progress | `cursor/aiphase-7-evals` | Tests for 12 C2 scenarios |
 
 Synthetic RAG documents only: `data/support_assistant_rag_knowledge_base/` (from [practice-project-using-ai](https://github.com/Grijesh-Chauhan/practice-project-using-ai)). Live tickets stay in the app database via MCP — not in the vector store.
 
