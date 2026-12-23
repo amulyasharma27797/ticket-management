@@ -25,6 +25,11 @@ _STATUS_TO_INTENT = re.compile(
     r"\b(set|move|mark)\b.{0,30}\b(open|in[ -]?progress|resolved|closed|cancelled)\b",
     re.IGNORECASE,
 )
+_CLOSE_CANCEL_TICKET = re.compile(
+    r"\b(close|cancel)\b.{0,30}\b((my|the)\s+)?(ticket|case)\b",
+    re.IGNORECASE,
+)
+_CLOSE_CANCEL_REF = re.compile(r"\b(close|cancel)\b.{0,25}\bTCK-", re.IGNORECASE)
 _DESCRIPTION_INTENT = re.compile(
     r"\b(change|update|edit|rewrite)\b.{0,40}\bdescription\b",
     re.IGNORECASE,
@@ -36,7 +41,12 @@ def detect_write_kind(message: str) -> WriteKind | None:
         return "create_ticket"
     if _ASSIGN_INTENT.search(message) or _ASSIGN_INTENT_ALT.search(message):
         return "assign_ticket"
-    if _STATUS_INTENT.search(message) or _STATUS_TO_INTENT.search(message):
+    if (
+        _STATUS_INTENT.search(message)
+        or _STATUS_TO_INTENT.search(message)
+        or _CLOSE_CANCEL_TICKET.search(message)
+        or _CLOSE_CANCEL_REF.search(message)
+    ):
         return "update_status"
     if _DESCRIPTION_INTENT.search(message):
         return "update_description"
@@ -59,11 +69,17 @@ def classify_message(message: str) -> tuple[str, bool, bool, bool, WriteKind | N
             write_kind,
         )
 
+    policy_rag = re.search(
+        r"\b(sla|policy|how do|what is|p1|p2|response target|resolution)\b",
+        message,
+        re.I,
+    )
+    if policy_rag and not extract_ticket_lookup_tokens(message):
+        return "policy", True, False, False, None
+
     ticket_lookup = message_requests_ticket_lookup(message)
     if ticket_lookup:
         return "ticket_lookup", False, True, False, None
-    if re.search(r"\b(sla|policy|how do|what is|p1|p2|response target)\b", message, re.I):
-        return "policy", True, False, False, None
     if len(message.split()) <= 2:
         return "chat", False, False, False, None
     return "general", True, ticket_lookup, False, None
