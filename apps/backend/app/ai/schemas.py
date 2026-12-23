@@ -5,6 +5,9 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 
 
+RagScope = Literal["support", "internal"]
+
+
 class AssistantChatRequest(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
@@ -12,6 +15,7 @@ class AssistantChatRequest(BaseModel):
     conversation_id: UUID | None = Field(default=None, alias="conversationId")
     confirm_action_id: UUID | None = Field(default=None, alias="confirmActionId")
     cancel_pending_action: bool = Field(default=False, alias="cancelPendingAction")
+    rag_scope: RagScope = Field(default="support", alias="ragScope")
 
     @model_validator(mode="after")
     def require_turn_or_action(self) -> "AssistantChatRequest":

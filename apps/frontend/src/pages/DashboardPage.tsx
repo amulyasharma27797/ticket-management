@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import type { TicketStats } from "../api/ticketTypes";
 import type { Ticket, TicketPriority, TicketStatus } from "../api/ticketTypes";
 import { downloadMyTicketsCsv, fetchTicketStats, fetchTickets, updateTicketStatus } from "../api/tickets";
+import { fetchTeamMembers, fetchUsers } from "../api/users";
 import KanbanBoard from "../components/tickets/KanbanBoard";
 import TicketFilterBar from "../components/tickets/TicketFilterBar";
 import PageShell from "../components/layout/PageShell";
@@ -16,6 +17,10 @@ import { getErrorMessage } from "../utils/authErrors";
 import { canDragTicketOnBoard } from "../utils/ticketPermissions";
 import { canTransitionStatus } from "../utils/ticketTransitions";
 import { TICKET_LIST_REFRESH_EVENT } from "../utils/ticketListRefresh";
+import {
+  buildTicketUserFilterOptions,
+  type TicketUserFilterOption,
+} from "../utils/ticketUserFilterOptions";
 
 const PAGE_SIZE = 50;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -58,6 +63,8 @@ export default function DashboardPage() {
   const [updatingTicketId, setUpdatingTicketId] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<TicketStatus | "">("");
   const [priorityFilter, setPriorityFilter] = useState<TicketPriority | "">("");
+  const [userFilter, setUserFilter] = useState("");
+  const [userFilterOptions, setUserFilterOptions] = useState<TicketUserFilterOption[]>([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const [total, setTotal] = useState(0);
@@ -71,6 +78,15 @@ export default function DashboardPage() {
   );
   const showDragHint = useMemo(() => Boolean(user), [user]);
 
+  const boardSubtitle = useMemo(() => {
+    const base =
+      "Track tickets across open, in-progress, resolved, closed, and cancelled columns.";
+    if (!showDragHint) {
+      return base;
+    }
+    return `${base} Drag cards you own—or any ticket as agent/admin—to change status.`;
+  }, [showDragHint]);
+
   useEffect(() => {
     const timer = window.setTimeout(() => setDebouncedSearch(search), SEARCH_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
@@ -78,7 +94,33 @@ export default function DashboardPage() {
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, statusFilter, priorityFilter]);
+  }, [debouncedSearch, statusFilter, priorityFilter, userFilter]);
+
+  useEffect(() => {
+    if (!user) {
+      setUserFilterOptions([]);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const teamMembers = await fetchTeamMembers();
+        const allUsers =
+          user.role === "admin" ? await fetchUsers().catch(() => null) : null;
+        if (cancelled) {
+          return;
+        }
+        setUserFilterOptions(buildTicketUserFilterOptions(user, teamMembers, allUsers));
+      } catch {
+        if (!cancelled) {
+          setUserFilterOptions([]);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   const loadStats = useCallback(() => {
     setStatsLoading(true);
@@ -100,6 +142,7 @@ export default function DashboardPage() {
       search: debouncedSearch,
       status: statusFilter || undefined,
       priority: priorityFilter || undefined,
+      userId: userFilter || undefined,
     })
       .then(({ tickets: nextTickets, meta }) => {
         setTickets(nextTickets);
@@ -108,7 +151,7 @@ export default function DashboardPage() {
       })
       .catch((err) => setError(getErrorMessage(err, "Failed to load tickets.")))
       .finally(() => setLoading(false));
-  }, [debouncedSearch, page, priorityFilter, statusFilter]);
+  }, [debouncedSearch, page, priorityFilter, statusFilter, userFilter]);
 
   useEffect(() => {
     loadStats();
@@ -130,6 +173,7 @@ export default function DashboardPage() {
   function handleClearFilters() {
     setStatusFilter("");
     setPriorityFilter("");
+    setUserFilter("");
   }
 
   async function handleExportCsv() {
@@ -180,19 +224,16 @@ export default function DashboardPage() {
 
   return (
     <PageShell fill>
-      <section className="glass-panel relative z-30 shrink-0 border-b px-5 py-6">
+      <section className="glass-panel relative z-30 shrink-0 border-b border-slate-300/90 px-5 py-6 dark:border-slate-800/80">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
+          <div className="min-w-0 flex-1 pr-2">
             <p className="section-label">Ticket board</p>
             <h1 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white sm:text-3xl">
               Welcome back,{" "}
               <span className="gradient-text">{user?.name?.split(" ")[0]}</span>
             </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-              Track support requests across open, in-progress, pending, completed, and cancelled queues.
-              {showDragHint
-                ? " Drag tickets you can update to another column to change status (your tickets, or any ticket if you're an agent/admin)."
-                : ""}
+            <p className="mt-2 text-sm leading-snug text-slate-500 dark:text-slate-400 sm:whitespace-nowrap">
+              {boardSubtitle}
             </p>
           </div>
           <Link to="/tickets/new" className="btn-primary shrink-0 self-start">
@@ -227,15 +268,18 @@ export default function DashboardPage() {
 
       <div className="flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-          <section className="glass-panel relative z-30 shrink-0 border-b px-4 py-3 sm:px-5">
+          <section className="glass-panel relative z-30 shrink-0 border-b border-slate-300/90 px-4 py-3 sm:px-5 dark:border-slate-800/80">
             <TicketFilterBar
               status={statusFilter}
               priority={priorityFilter}
+              userId={userFilter}
+              userOptions={userFilterOptions}
               page={page}
               totalPages={totalPages}
               total={total}
               onStatusChange={setStatusFilter}
               onPriorityChange={setPriorityFilter}
+              onUserChange={setUserFilter}
               onClear={handleClearFilters}
               onPageChange={setPage}
               onExport={handleExportCsv}

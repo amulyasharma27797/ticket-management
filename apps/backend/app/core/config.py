@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     chroma_host: str = ""
     chroma_port: int = 8000
     rag_collection_name: str = "support_kb"
+    rag_internal_collection_name: str = "chaser_internal_docs"
+    internal_docs_path: str = ""
     rag_top_k: int = 4
     # Chroma cosine distance: lower = more similar; chunks above this are treated as non-RAG turns.
     rag_max_distance: float = 0.48

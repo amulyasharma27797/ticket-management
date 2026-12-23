@@ -18,6 +18,9 @@ export function buildTicketListQuery(params: TicketListParams = {}): string {
   if (params.priority) {
     query.set("priority", params.priority);
   }
+  if (params.userId) {
+    query.set("userId", params.userId);
+  }
 
   const serialized = query.toString();
   return serialized ? `?${serialized}` : "";

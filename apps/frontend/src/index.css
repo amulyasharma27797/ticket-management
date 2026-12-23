@@ -129,7 +129,7 @@ body {
   }
 
   .glass-panel {
-    @apply border border-white/50 bg-white/50 backdrop-blur-md;
+    @apply border-slate-200/90 bg-white/60 backdrop-blur-md;
     @apply dark:border-slate-800/80 dark:bg-slate-900/50;
   }
 
@@ -417,6 +417,15 @@ body {
 }
 
 @layer utilities {
+  .scrollbar-hidden {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .scrollbar-hidden::-webkit-scrollbar {
+    display: none;
+  }
+
   .app-scrollbar {
     scrollbar-width: thin;
     scrollbar-color: rgb(14 165 233 / 0.55) transparent;

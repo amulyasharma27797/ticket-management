@@ -39,11 +39,13 @@ services:
       LLM_API_KEY: ${LLM_API_KEY:-}
       CHROMA_HOST: ${CHROMA_HOST:-}
       CHROMA_PORT: ${CHROMA_PORT:-8000}
+      INTERNAL_DOCS_PATH: ${INTERNAL_DOCS_PATH:-/app/docs/ai-phases}
     volumes:
       - ./apps/backend:/app/apps/backend
       - ./migrations:/app/migrations
       - ./alembic.ini:/app/alembic.ini
       - ./data:/app/data:ro
+      - ./docs:/app/docs:ro
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     depends_on:

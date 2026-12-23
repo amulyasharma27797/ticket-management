@@ -64,5 +64,5 @@ Expect one **xfail** for scenario #5 until a comment write tool is added.
 |-------|--------|
 | **Branch** | `cursor/aiphase-7-evals` |
 | **PR** | *(pending)* |
-| **Status** | In progress |
+| **Status** | In progress (includes admin flows doc RAG) |
 | **C2 scenarios** | All 12 mapped; #5 gap documented |

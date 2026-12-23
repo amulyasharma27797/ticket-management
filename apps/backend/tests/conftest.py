@@ -23,6 +23,17 @@ def apply_migrations() -> None:
     command.upgrade(cfg, "head")
 
 
+@pytest.fixture(scope="session", autouse=True)
+def cleanup_database_after_tests() -> None:
+    """Drop test users/tickets; keep admin, agent, and user@example.com only."""
+    yield
+    if os.getenv("SKIP_TEST_DB_CLEANUP") == "1":
+        return
+    from app.scripts.cleanup_test_data import cleanup_dev_database
+
+    cleanup_dev_database()
+
+
 @pytest.fixture
 def client() -> TestClient:
     return TestClient(app)

@@ -18,4 +18,10 @@ describe("buildTicketListQuery", () => {
 
     expect(query).toBe("?page=2&pageSize=25&search=login&status=open&priority=high");
   });
+
+  it("serializes userId", () => {
+    expect(buildTicketListQuery({ userId: "550e8400-e29b-41d4-a716-446655440000" })).toBe(
+      "?userId=550e8400-e29b-41d4-a716-446655440000",
+    );
+  });
 });

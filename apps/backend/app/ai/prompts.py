@@ -22,8 +22,14 @@ def build_system_prompt(
     *,
     ticket_tool_context: str | None = None,
     conversation_memory: str | None = None,
+    internal_docs: bool = False,
 ) -> str:
     sections = [BASE_SYSTEM_PROMPT]
+    if internal_docs:
+        sections.append(
+            "The excerpts below come from Chaser **implementation docs** (AI phase write-ups). "
+            "Use them to explain architecture, phased delivery, and how RAG/MCP/agent/memory fit together."
+        )
 
     memory = (conversation_memory or "").strip()
     if memory:

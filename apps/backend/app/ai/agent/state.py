@@ -5,6 +5,7 @@ class ChaserGraphState(TypedDict, total=False):
     message: str
     confirm_action_id: str | None
     cancel_pending: bool
+    rag_corpus: str
     route: str
     enable_rag: bool
     enable_mcp: bool

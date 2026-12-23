@@ -6,9 +6,17 @@ export type AssistantCitation = {
   origin?: CitationOrigin;
 };
 
+export type AssistantIngestCorpusStats = {
+  documents: number;
+  chunks: number;
+  corpus?: string;
+};
+
 export type AssistantIngestResponse = {
   documents: number;
   chunks: number;
+  support?: AssistantIngestCorpusStats;
+  internal?: AssistantIngestCorpusStats & { ingested?: boolean; error?: string };
 };
 
 export type PendingCreateTicket = {
@@ -105,6 +113,14 @@ export type AssistantHealth = {
     chunk_count: number;
     top_k: number;
     ready: boolean;
+    internal?: {
+      collection: string;
+      chunk_count: number;
+      ready: boolean;
+      documents_path?: string;
+      source_document_count?: number;
+      source_ready?: boolean;
+    };
   };
   chroma: {
     configured: boolean;

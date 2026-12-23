@@ -99,7 +99,13 @@ export default function AssistantRagIngestControl({
     setVisualState("idle");
     try {
       const result = await postAssistantIngest();
-      const message = `Knowledge base synced successfully — ${result.chunks} chunks from ${result.documents} documents.`;
+      const supportDocs = result.support?.documents;
+      const internalDocs = result.internal?.ingested ? result.internal.documents : 0;
+      const breakdown =
+        supportDocs != null && internalDocs > 0
+          ? ` (${supportDocs} help articles + ${internalDocs} phase docs)`
+          : "";
+      const message = `Knowledge base synced — ${result.chunks} chunks from ${result.documents} documents${breakdown}.`;
       appendAssistantNotice(message);
       setVisualState("success");
       await loadHealth();

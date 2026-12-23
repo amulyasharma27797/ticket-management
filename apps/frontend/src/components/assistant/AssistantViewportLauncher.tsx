@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import { useAssistantChatContext } from "../../hooks/useAssistantChatContext";
 import AssistantLauncherButton from "./AssistantLauncherButton";
 
-/** Floating assistant button when the right rail is hidden or off-dashboard. */
+/** Floating assistant when the dashboard right rail is hidden (below xl). */
 export default function AssistantViewportLauncher() {
   const { pathname } = useLocation();
   const { isOpen, popupAnchor, toggle } = useAssistantChatContext();

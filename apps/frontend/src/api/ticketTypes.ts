@@ -56,6 +56,7 @@ export type TicketListParams = {
   search?: string;
   status?: TicketStatus;
   priority?: TicketPriority;
+  userId?: string;
 };
 
 export type TicketListMeta = {
