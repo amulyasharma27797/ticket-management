@@ -12,6 +12,7 @@ A production-ready monorepo for managing support tickets — built with React, F
 - CSV export of self-created tickets
 - Responsive UI with dark mode
 - Role-based access control (admin, agent, user)
+- **Chaser** AI assistant (LLM + RAG, ticket tools, confirmed writes) — [docs/ai-phases/](docs/ai-phases/)
 
 ## Tech Stack
 
@@ -83,6 +84,8 @@ ticket-management/
 │   └── setup-githooks.sh  # Install pre-commit/pre-push hooks
 ├── .githooks/             # Git hook templates (pre-commit, pre-push)
 ├── pyproject.toml         # Ruff + pytest config
+├── docs/
+│   └── screenshots/       # README UI captures
 ├── .env.example
 └── README.md
 ```
@@ -356,6 +359,20 @@ Per-phase write-ups (what / why / steps / layman flow diagrams): [docs/phases/](
 Synthetic RAG documents only: `data/support_assistant_rag_knowledge_base/` (from [practice-project-using-ai](https://github.com/Grijesh-Chauhan/practice-project-using-ai)). Live tickets stay in the app database via MCP — not in the vector store.
 
 AI phase docs: [docs/ai-phases/](docs/ai-phases/). Branches: `cursor/aiphase-N-<summary>` — sync with `main` before each phase ([docs/development/git-sync-and-branches.md](docs/development/git-sync-and-branches.md), `.cursor/rules/git-sync-with-main.mdc`).
+
+#### Screenshots
+
+**Ticket board** — Kanban columns, filters (status, priority, user), team rail, and Chaser in the dashboard sidebar.
+
+<p align="center">
+  <img src="./docs/screenshots/dashboard-kanban-chaser.png" alt="Ticket board with Kanban columns, filters, team avatars, and Chaser chat sidebar" width="900" />
+</p>
+
+**Chaser (full page)** — same assistant thread as the popup, with admin knowledge-base sync and grounded replies.
+
+<p align="center">
+  <img src="./docs/screenshots/chaser-full-page.png" alt="Chaser full-page assistant with RAG sync banner and chat" width="900" />
+</p>
 
 ### API examples
 
