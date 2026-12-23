@@ -8,7 +8,10 @@ from app.ai.agent.pending import get_pending_action
 from app.ai.agent.runtime import AgentRuntime
 from app.ai.llm import LLMRequestError, build_llm_client
 from app.ai.memory.service import ConversationMemoryService
-from app.ai.schemas import AssistantChatData, AssistantCitation, parse_pending_action
+from app.ai.rag.corpus import INTERNAL_CORPUS, normalize_corpus
+from app.ai.schemas import AssistantChatData, AssistantCitation, RagScope, parse_pending_action
+from app.core.exceptions import ForbiddenError
+from app.models.enums import UserRole
 from app.core.config import settings
 from app.core.deps import get_db
 from app.core.exceptions import AppException, ServiceUnavailableError
@@ -30,7 +33,12 @@ class ChatService:
         conversation_id: UUID | None = None,
         confirm_action_id: UUID | None = None,
         cancel_pending: bool = False,
+        rag_scope: RagScope = "support",
     ) -> AssistantChatData:
+        corpus = normalize_corpus(rag_scope)
+        if corpus == INTERNAL_CORPUS and user.role != UserRole.ADMIN:
+            raise ForbiddenError("Admin access required for internal Chaser docs chat.")
+
         if not settings.llm_configured:
             raise ServiceUnavailableError(
                 "Assistant LLM is not configured. Set LLM_API_KEY in the environment."
@@ -53,6 +61,7 @@ class ChatService:
                     "message": message,
                     "confirm_action_id": str(confirm_action_id) if confirm_action_id else None,
                     "cancel_pending": cancel_pending,
+                    "rag_corpus": corpus,
                 },
                 config={"configurable": {"runtime": runtime}},
             )

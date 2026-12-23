@@ -29,8 +29,9 @@ from app.ai.mcp.tools import resolve_ticket_id, run_ticket_lookups, tool_status_
 from app.ai.mcp.citations import ticket_tool_citation
 from app.ai.prompts import build_system_prompt
 from app.ai.rag.citations import to_assistant_citation
+from app.ai.rag.corpus import INTERNAL_CORPUS, normalize_corpus
 from app.ai.rag.retrieve import format_context_block, retrieve_context
-from app.ai.rag.status import rag_status
+from app.ai.rag.status import rag_corpus_ready
 from app.core.config import settings
 from app.core.exceptions import AppException, NotFoundError
 from app.core.exceptions import InvalidStatusTransitionError
@@ -76,10 +77,12 @@ def node_gather(state: ChaserGraphState, config: RunnableConfig) -> dict[str, An
     tool_status = [tool_status_line(r) for r in tool_results]
     ticket_tool_context = format_ticket_tool_context(tool_results) if tool_results else None
 
+    rag_corpus = normalize_corpus(state.get("rag_corpus"))
     retrieved = []
     context_block = None
-    if state.get("enable_rag") and rag_status()["ready"]:
-        retrieved = retrieve_context(message)
+    use_rag = state.get("enable_rag") or rag_corpus == INTERNAL_CORPUS
+    if use_rag and rag_corpus_ready(rag_corpus):
+        retrieved = retrieve_context(message, corpus=rag_corpus)
         context_block = format_context_block(retrieved) if retrieved else None
 
     prior_messages = rt.memory.maybe_compress_history(rt.conversation, rt.client)
@@ -400,6 +403,7 @@ def node_compose_reply(state: ChaserGraphState, config: RunnableConfig) -> dict[
                 state.get("context_block"),
                 ticket_tool_context=state.get("ticket_tool_context"),
                 conversation_memory=state.get("conversation_summary"),
+                internal_docs=normalize_corpus(state.get("rag_corpus")) == INTERNAL_CORPUS,
             ),
         },
         *state.get("history_turns", []),

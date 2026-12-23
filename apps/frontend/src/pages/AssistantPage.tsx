@@ -38,7 +38,7 @@ export default function AssistantPage() {
         <AssistantRagIngestControl variant="banner" />
 
         <div
-          className="page-card flex min-h-[min(28rem,60vh)] flex-1 flex-col overflow-hidden animate-fade-up"
+          className="page-card flex min-h-[min(28rem,60vh)] flex-1 flex-col overflow-hidden p-0 animate-fade-up"
           style={{ animationDelay: "0.05s" }}
         >
           <AssistantChatPanel headerMode="full" showHeader />

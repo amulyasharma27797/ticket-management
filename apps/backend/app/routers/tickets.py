@@ -42,6 +42,7 @@ def list_tickets(
     search: str | None = Query(None, max_length=200),
     status: TicketStatus | None = None,
     priority: TicketPriority | None = None,
+    user_id: UUID | None = Query(None, alias="userId"),
     current_user: User = Depends(get_current_user),
     ticket_service: TicketService = Depends(get_ticket_service),
 ) -> dict:
@@ -52,6 +53,7 @@ def list_tickets(
         search=search,
         status=status,
         priority=priority,
+        user_id=user_id,
     )
     return success_response(
         [ticket.model_dump(by_alias=True) for ticket in tickets],

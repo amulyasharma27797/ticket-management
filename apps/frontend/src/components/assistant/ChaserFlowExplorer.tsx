@@ -7,6 +7,7 @@ import {
   type FlowExampleId,
   type FlowMode,
 } from "./chaserFlowContent";
+import ChaserFlowsDocChat from "./ChaserFlowsDocChat";
 
 function BrainHero({ lit }: { lit: boolean }) {
   return (
@@ -319,6 +320,8 @@ export default function ChaserFlowExplorer() {
             <span className="font-semibold text-slate-800 dark:text-slate-200">Outcome: </span>
             {example.outcome}
           </p>
+
+          <ChaserFlowsDocChat />
         </div>
       </div>
     </div>

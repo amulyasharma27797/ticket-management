@@ -7,7 +7,13 @@ from sqlalchemy.orm import Session
 from app.ai.chat_service import ChatService, get_chat_service
 from app.ai.knowledge_base import knowledge_base_status
 from app.ai.memory.service import ConversationMemoryService
-from app.ai.rag.ingest import IngestError, ingest_knowledge_base
+from app.ai.internal_docs import internal_docs_status
+from app.ai.rag.ingest import (
+    IngestError,
+    ingest_all_assistant_corpora,
+    ingest_internal_docs,
+    ingest_knowledge_base,
+)
 from app.ai.rag.status import rag_status
 from app.ai.agent.pending import get_pending_action
 from app.ai.schemas import (
@@ -62,6 +68,7 @@ def assistant_health(db: Session = Depends(get_db)) -> dict:
                 ],
             },
             "knowledge_base": kb,
+            "internal_docs": internal_docs_status(),
             "llm": {
                 "provider": settings.llm_provider,
                 "model": settings.llm_model,
@@ -123,6 +130,7 @@ def assistant_chat(
         conversation_id=payload.conversation_id,
         confirm_action_id=payload.confirm_action_id,
         cancel_pending=payload.cancel_pending_action,
+        rag_scope=payload.rag_scope,
     )
     return success_response(result.model_dump(by_alias=True))
 
@@ -134,7 +142,24 @@ def assistant_ingest(_admin: User = Depends(require_admin)) -> dict:
     if not settings.chroma_configured:
         raise ServiceUnavailableError("Set CHROMA_HOST to use RAG ingest.")
     try:
-        stats = ingest_knowledge_base()
+        stats = ingest_all_assistant_corpora()
+    except IngestError as exc:
+        raise AppException(
+            status_code=502,
+            code="INGEST_ERROR",
+            message=str(exc),
+        ) from exc
+    return success_response(stats)
+
+
+@router.post("/ingest/internal")
+def assistant_ingest_internal(_admin: User = Depends(require_admin)) -> dict:
+    if not settings.llm_configured:
+        raise ServiceUnavailableError("LLM_API_KEY is required to generate embeddings for ingest.")
+    if not settings.chroma_configured:
+        raise ServiceUnavailableError("Set CHROMA_HOST to use RAG ingest.")
+    try:
+        stats = ingest_internal_docs()
     except IngestError as exc:
         raise AppException(
             status_code=502,

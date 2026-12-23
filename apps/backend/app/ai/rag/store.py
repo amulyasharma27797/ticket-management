@@ -3,6 +3,7 @@ from typing import Any
 import chromadb
 from chromadb.api.models.Collection import Collection
 
+from app.ai.rag.corpus import SUPPORT_CORPUS, RagCorpus, collection_name_for
 from app.core.config import settings
 
 
@@ -22,19 +23,22 @@ def get_chroma_client() -> chromadb.HttpClient:
         raise VectorStoreError("Could not connect to Chroma") from exc
 
 
-def get_collection() -> Collection:
+def get_collection(corpus: RagCorpus = SUPPORT_CORPUS) -> Collection:
     client = get_chroma_client()
-    return client.get_or_create_collection(
-        name=settings.rag_collection_name,
-        metadata={"synthetic": "true", "hnsw:space": "cosine"},
-    )
+    name = collection_name_for(corpus)
+    metadata = {"hnsw:space": "cosine"}
+    if corpus == SUPPORT_CORPUS:
+        metadata["synthetic"] = "true"
+    else:
+        metadata["corpus"] = "internal"
+    return client.get_or_create_collection(name=name, metadata=metadata)
 
 
-def collection_chunk_count() -> int:
+def collection_chunk_count(corpus: RagCorpus = SUPPORT_CORPUS) -> int:
     if not settings.chroma_configured:
         return 0
     try:
-        collection = get_collection()
+        collection = get_collection(corpus)
         return int(collection.count())
     except (VectorStoreError, Exception):
         return 0
@@ -46,8 +50,9 @@ def upsert_chunks(
     documents: list[str],
     embeddings: list[list[float]],
     metadatas: list[dict[str, Any]],
+    corpus: RagCorpus = SUPPORT_CORPUS,
 ) -> int:
-    collection = get_collection()
+    collection = get_collection(corpus)
     collection.upsert(
         ids=ids,
         documents=documents,
@@ -57,8 +62,13 @@ def upsert_chunks(
     return len(ids)
 
 
-def query_chunks(*, query_embedding: list[float], top_k: int) -> dict[str, Any]:
-    collection = get_collection()
+def query_chunks(
+    *,
+    query_embedding: list[float],
+    top_k: int,
+    corpus: RagCorpus = SUPPORT_CORPUS,
+) -> dict[str, Any]:
+    collection = get_collection(corpus)
     return collection.query(
         query_embeddings=[query_embedding],
         n_results=top_k,

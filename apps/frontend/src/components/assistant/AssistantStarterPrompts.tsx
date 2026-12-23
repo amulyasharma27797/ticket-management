@@ -1,12 +1,17 @@
-import { ASSISTANT_STARTER_PROMPTS } from "../../utils/assistantStarterPrompts";
+import {
+  ASSISTANT_STARTER_PROMPTS,
+  type AssistantStarterPrompt,
+} from "../../utils/assistantStarterPrompts";
 
 type AssistantStarterPromptsProps = {
   disabled?: boolean;
+  prompts?: AssistantStarterPrompt[];
   onSelect: (message: string) => void;
 };
 
 export default function AssistantStarterPrompts({
   disabled,
+  prompts = ASSISTANT_STARTER_PROMPTS,
   onSelect,
 }: AssistantStarterPromptsProps) {
   return (
@@ -15,7 +20,7 @@ export default function AssistantStarterPrompts({
         Try asking
       </p>
       <div className="flex flex-wrap gap-2">
-        {ASSISTANT_STARTER_PROMPTS.map((prompt) => (
+        {prompts.map((prompt) => (
           <button
             key={prompt.label}
             type="button"

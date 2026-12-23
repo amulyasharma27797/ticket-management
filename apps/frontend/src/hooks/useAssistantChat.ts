@@ -5,6 +5,7 @@ import {
   fetchAssistantHealth,
   postAssistantChat,
   resetAssistantConversation,
+  type AssistantRagScope,
 } from "../api/assistant";
 import { ApiError } from "../api/client";
 import type { AssistantPendingAction, ChatMessage } from "../api/assistantTypes";
@@ -22,25 +23,31 @@ function newMessageId(): string {
   return crypto.randomUUID();
 }
 
-function loadStoredConversationId(): string | null {
+function loadStoredConversationId(storageKey: string): string | null {
   try {
-    return sessionStorage.getItem(ASSISTANT_CONVERSATION_STORAGE_KEY);
+    return sessionStorage.getItem(storageKey);
   } catch {
     return null;
   }
 }
 
-function persistConversationId(conversationId: string | null) {
+function persistConversationId(conversationId: string | null, storageKey: string) {
   try {
     if (conversationId) {
-      sessionStorage.setItem(ASSISTANT_CONVERSATION_STORAGE_KEY, conversationId);
+      sessionStorage.setItem(storageKey, conversationId);
     } else {
-      sessionStorage.removeItem(ASSISTANT_CONVERSATION_STORAGE_KEY);
+      sessionStorage.removeItem(storageKey);
     }
   } catch {
     // ignore quota errors
   }
 }
+
+export type UseAssistantChatOptions = {
+  ragScope?: AssistantRagScope;
+  conversationStorageKey?: string;
+  buildGreeting?: (userName: string) => ChatMessage[];
+};
 
 function storedMessagesToChat(
   messages: { id: string; role: "user" | "assistant"; content: string }[],
@@ -52,10 +59,19 @@ function storedMessagesToChat(
   }));
 }
 
-export function useAssistantChat(userName: string) {
-  const [messages, setMessages] = useState<ChatMessage[]>(() =>
-    initialAssistantMessages([], userName),
+export function useAssistantChat(userName: string, options: UseAssistantChatOptions = {}) {
+  const ragScope = options.ragScope ?? "support";
+  const conversationStorageKey =
+    options.conversationStorageKey ?? ASSISTANT_CONVERSATION_STORAGE_KEY;
+  const greetingFor = useCallback(
+    (name: string) =>
+      options.buildGreeting
+        ? options.buildGreeting(name)
+        : initialAssistantMessages([], name),
+    [options.buildGreeting],
   );
+
+  const [messages, setMessages] = useState<ChatMessage[]>(() => greetingFor(userName));
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [draft, setDraft] = useState("");
@@ -67,7 +83,7 @@ export function useAssistantChat(userName: string) {
 
   const applyChatResponse = useCallback((data: AssistantChatResponse, userText?: string) => {
     setConversationId(data.conversationId);
-    persistConversationId(data.conversationId);
+    persistConversationId(data.conversationId, conversationStorageKey);
     setActivePending(data.pendingAction ?? null);
     if (userText?.trim()) {
       const userMessage: ChatMessage = {
@@ -109,45 +125,45 @@ export function useAssistantChat(userName: string) {
 
       if (!schemaReady) {
         if (!cancelled) {
-          setMessages([buildChaserGreetingMessage(userName)]);
+          setMessages(greetingFor(userName));
           setHistoryLoading(false);
         }
         return;
       }
 
-      const storedId = loadStoredConversationId();
+      const storedId = loadStoredConversationId(conversationStorageKey);
       try {
         const data = await fetchAssistantConversation(storedId);
         if (cancelled) return;
         if (storedId && data.conversationId !== storedId) {
-          persistConversationId(data.conversationId);
+          persistConversationId(data.conversationId, conversationStorageKey);
         }
         setConversationId(data.conversationId);
-        persistConversationId(data.conversationId);
+        persistConversationId(data.conversationId, conversationStorageKey);
         setActivePending(data.pendingAction ?? null);
         const restored = storedMessagesToChat(data.messages);
         setMessages(
-          restored.length > 0 ? restored : [buildChaserGreetingMessage(userName)],
+          restored.length > 0 ? restored : greetingFor(userName),
         );
       } catch (error) {
         if (cancelled) return;
         if (error instanceof ApiError && storedId) {
-          persistConversationId(null);
+          persistConversationId(null, conversationStorageKey);
           try {
             const data = await fetchAssistantConversation(null);
             if (cancelled) return;
             setConversationId(data.conversationId);
-            persistConversationId(data.conversationId);
+            persistConversationId(data.conversationId, conversationStorageKey);
             const restored = storedMessagesToChat(data.messages);
             setMessages(
-              restored.length > 0 ? restored : [buildChaserGreetingMessage(userName)],
+              restored.length > 0 ? restored : greetingFor(userName),
             );
             return;
           } catch {
             // fall through to greeting
           }
         }
-        setMessages([buildChaserGreetingMessage(userName)]);
+        setMessages(greetingFor(userName));
       } finally {
         if (!cancelled) setHistoryLoading(false);
       }
@@ -157,7 +173,7 @@ export function useAssistantChat(userName: string) {
     return () => {
       cancelled = true;
     };
-  }, [userName]);
+  }, [userName, conversationStorageKey, greetingFor]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -179,14 +195,17 @@ export function useAssistantChat(userName: string) {
 
       try {
         const attemptSend = async (activeConversationId: string | null) =>
-          postAssistantChat(trimmed, { conversationId: activeConversationId });
+          postAssistantChat(trimmed, {
+            conversationId: activeConversationId,
+            ragScope,
+          });
 
         let data;
         try {
           data = await attemptSend(conversationId);
         } catch (error) {
           if (error instanceof ApiError && error.code === "NOT_FOUND" && conversationId) {
-            persistConversationId(null);
+            persistConversationId(null, conversationStorageKey);
             setConversationId(null);
             data = await attemptSend(null);
           } else {
@@ -207,7 +226,7 @@ export function useAssistantChat(userName: string) {
         setSending(false);
       }
     },
-    [sending, conversationId, memoryReady, applyChatResponse],
+    [sending, conversationId, memoryReady, applyChatResponse, ragScope, conversationStorageKey],
   );
 
   const confirmPendingAction = useCallback(
@@ -218,6 +237,7 @@ export function useAssistantChat(userName: string) {
         const data = await postAssistantChat("", {
           conversationId,
           confirmActionId: actionId,
+          ragScope,
         });
         applyChatResponse(data);
         notifyTicketListChanged();
@@ -234,7 +254,7 @@ export function useAssistantChat(userName: string) {
         setSending(false);
       }
     },
-    [sending, conversationId, memoryReady, applyChatResponse],
+    [sending, conversationId, memoryReady, applyChatResponse, ragScope],
   );
 
   const cancelPendingAction = useCallback(async () => {
@@ -244,6 +264,7 @@ export function useAssistantChat(userName: string) {
       const data = await postAssistantChat("", {
         conversationId,
         cancelPendingAction: true,
+        ragScope,
       });
       applyChatResponse(data);
     } catch (error) {
@@ -258,21 +279,21 @@ export function useAssistantChat(userName: string) {
     } finally {
       setSending(false);
     }
-  }, [sending, conversationId, memoryReady, applyChatResponse]);
+  }, [sending, conversationId, memoryReady, applyChatResponse, ragScope]);
 
   const clearChat = useCallback(async () => {
-    const greeting = buildChaserGreetingMessage(userName);
+    const greeting = greetingFor(userName);
     try {
       const data = await resetAssistantConversation();
       setConversationId(data.conversationId);
-      persistConversationId(data.conversationId);
+      persistConversationId(data.conversationId, conversationStorageKey);
     } catch {
       setConversationId(null);
-      persistConversationId(null);
+      persistConversationId(null, conversationStorageKey);
     }
-    setMessages([greeting]);
+    setMessages(greeting);
     setActivePending(null);
-  }, [userName]);
+  }, [userName, greetingFor, conversationStorageKey]);
 
   const appendAssistantNotice = useCallback((content: string) => {
     const trimmed = content.trim();

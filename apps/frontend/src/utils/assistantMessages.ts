@@ -8,6 +8,9 @@ export const ASSISTANT_MESSAGES_STORAGE_KEY = "ticketflow-assistant-messages";
 
 export const ASSISTANT_CONVERSATION_STORAGE_KEY = "ticketflow-assistant-conversation-id";
 
+export const ASSISTANT_FLOWS_CONVERSATION_STORAGE_KEY =
+  "ticketflow-assistant-flows-doc-conversation-id";
+
 export const CHASER_GREETING_ID = "chaser-session-greeting";
 
 /** Shown when the model is not wired up yet (health banner). */

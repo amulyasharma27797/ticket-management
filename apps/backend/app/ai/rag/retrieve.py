@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from app.ai.embeddings import EmbeddingError, embed_texts
+from app.ai.rag.corpus import SUPPORT_CORPUS, RagCorpus
 from app.ai.rag.relevance import max_distance_for_query
 from app.ai.rag.store import VectorStoreError, query_chunks
 from app.core.config import settings
@@ -13,7 +14,12 @@ class RetrievedChunk:
     distance: float | None
 
 
-def retrieve_context(query: str, *, top_k: int | None = None) -> list[RetrievedChunk]:
+def retrieve_context(
+    query: str,
+    *,
+    top_k: int | None = None,
+    corpus: RagCorpus = SUPPORT_CORPUS,
+) -> list[RetrievedChunk]:
     limit = top_k or settings.rag_top_k
     try:
         vectors = embed_texts([query])
@@ -21,7 +27,7 @@ def retrieve_context(query: str, *, top_k: int | None = None) -> list[RetrievedC
         return []
 
     try:
-        result = query_chunks(query_embedding=vectors[0], top_k=limit)
+        result = query_chunks(query_embedding=vectors[0], top_k=limit, corpus=corpus)
     except VectorStoreError:
         return []
 

@@ -52,7 +52,10 @@ class TicketService:
         search: str | None = None,
         status: TicketStatus | None = None,
         priority: TicketPriority | None = None,
+        user_id: UUID | None = None,
     ) -> tuple[list[TicketResponse], dict[str, int]]:
+        if user_id is not None:
+            self._ensure_user_filter_allowed(current_user, user_id)
         limit = min(page_size, 100)
         offset = (page - 1) * limit
         tickets, total = self.tickets.list_visible(
@@ -62,6 +65,7 @@ class TicketService:
             search=search,
             status=status,
             priority=priority,
+            user_id=user_id,
         )
         total_pages = ceil(total / limit) if total else 0
         meta = {
@@ -133,6 +137,17 @@ class TicketService:
 
         ticket.assigned_to_id = payload.assigned_to_id
         return self._to_response(self.tickets.save(ticket))
+
+    def _ensure_user_filter_allowed(self, current_user: User, user_id: UUID) -> None:
+        if current_user.role in {UserRole.ADMIN, UserRole.AGENT}:
+            if self.users.get_by_id(user_id) is None:
+                raise NotFoundError("User not found")
+            return
+        if user_id == current_user.id:
+            return
+        team_ids = {member.id for member in self.users.list_team_members()}
+        if user_id not in team_ids:
+            raise ForbiddenError("Cannot filter by this user")
 
     def _get_visible_ticket(self, current_user: User, ticket_id: UUID) -> Ticket:
         ticket = self.tickets.get_by_id(ticket_id)

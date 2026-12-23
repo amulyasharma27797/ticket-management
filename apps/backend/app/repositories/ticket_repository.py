@@ -56,8 +56,14 @@ class TicketRepository(BaseRepository[Ticket]):
         search: str | None = None,
         status: TicketStatus | None = None,
         priority: TicketPriority | None = None,
+        user_id: UUID | None = None,
     ) -> tuple[list[Ticket], int]:
         filters = self._visibility_filters(current_user)
+
+        if user_id is not None:
+            filters.append(
+                or_(Ticket.created_by_id == user_id, Ticket.assigned_to_id == user_id)
+            )
 
         if search:
             term = f"%{search.strip()}%"

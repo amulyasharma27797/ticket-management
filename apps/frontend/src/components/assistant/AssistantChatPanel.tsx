@@ -100,10 +100,18 @@ export default function AssistantChatPanel({
     requestAnimationFrame(() => inputRef.current?.focus());
   }
 
+  const isFullPage = headerMode === "full" && !compact;
+  const headerClassName = isFullPage
+    ? "flex shrink-0 items-center gap-2 rounded-t-2xl border-b border-slate-300/90 bg-gradient-to-r from-sky-500/10 via-indigo-500/10 to-violet-500/10 px-4 py-3 dark:border-slate-700/90 sm:gap-3"
+    : "flex shrink-0 items-center gap-2 border-b border-slate-300/90 bg-gradient-to-r from-sky-500/10 via-indigo-500/10 to-violet-500/10 px-4 py-3 dark:border-slate-800 sm:gap-3";
+  const composerClassName = isFullPage
+    ? "flex shrink-0 gap-2 rounded-b-2xl border-t border-slate-300/90 bg-white/50 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm dark:border-slate-700/90 dark:bg-slate-900/40"
+    : "flex shrink-0 gap-2 border-t border-slate-300/90 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-slate-800";
+
   return (
     <div className={`flex min-h-0 flex-col ${compact ? "h-full" : "flex-1"}`}>
       {showHeader ? (
-        <div className="flex shrink-0 items-center gap-2 border-b border-slate-200/80 bg-gradient-to-r from-sky-500/10 via-indigo-500/10 to-violet-500/10 px-4 py-3 dark:border-slate-800 sm:gap-3">
+        <div className={headerClassName}>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">
               Support
@@ -207,10 +215,7 @@ export default function AssistantChatPanel({
         <div ref={bottomRef} />
       </div>
 
-      <form
-        onSubmit={handleSubmit}
-        className="flex shrink-0 gap-2 border-t border-slate-200 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-slate-800"
-      >
+      <form onSubmit={handleSubmit} className={composerClassName}>
         <input
           ref={inputRef}
           type="text"

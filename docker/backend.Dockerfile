@@ -11,6 +11,7 @@ RUN pip install --no-cache-dir -r /tmp/requirements.txt
 
 COPY alembic.ini /app/alembic.ini
 COPY migrations/ /app/migrations/
+COPY docs/ /app/docs/
 COPY apps/backend/ /app/apps/backend/
 
 WORKDIR /app/apps/backend

@@ -302,6 +302,59 @@ def test_list_tickets_pagination(client: TestClient, auth_headers) -> None:
     assert page_one_ids.isdisjoint(page_two_ids)
 
 
+def test_list_tickets_filter_by_user(client: TestClient) -> None:
+    admin = _register(client, role=UserRole.ADMIN)
+    owner = _register(client)
+    assignee = _register(client)
+    admin_headers = _auth_header(admin)
+    owner_headers = _auth_header(owner)
+
+    owned = _create_ticket(client, owner_headers)
+    assigned = client.post("/api/v1/tickets", headers=owner_headers, json=VALID_TICKET).json()[
+        "data"
+    ]
+    client.patch(
+        f"/api/v1/tickets/{assigned['id']}/assign",
+        headers=owner_headers,
+        json={"assignedToId": assignee["user"]["id"]},
+    )
+
+    by_owner = client.get(
+        f"/api/v1/tickets?userId={owner['user']['id']}", headers=admin_headers
+    )
+    assert by_owner.status_code == 200
+    owner_ids = {item["id"] for item in by_owner.json()["data"]}
+    assert owned["id"] in owner_ids
+    assert assigned["id"] in owner_ids
+
+    by_assignee = client.get(
+        f"/api/v1/tickets?userId={assignee['user']['id']}", headers=admin_headers
+    )
+    assert by_assignee.status_code == 200
+    assert all(item["id"] == assigned["id"] for item in by_assignee.json()["data"])
+
+
+def test_list_tickets_filter_by_user_team_member_allowed_for_user_role(
+    client: TestClient,
+) -> None:
+    owner = _register(client)
+    teammate = _register(client)
+    owner_headers = _auth_header(owner)
+    ticket = _create_ticket(client, owner_headers)
+
+    filtered = client.get(
+        f"/api/v1/tickets?userId={owner['user']['id']}", headers=owner_headers
+    )
+    assert filtered.status_code == 200
+    assert any(item["id"] == ticket["id"] for item in filtered.json()["data"])
+
+    teammate_filter = client.get(
+        f"/api/v1/tickets?userId={teammate['user']['id']}", headers=owner_headers
+    )
+    assert teammate_filter.status_code == 200
+    assert all(item["id"] != ticket["id"] for item in teammate_filter.json()["data"])
+
+
 def test_list_tickets_user_visibility_with_filters(client: TestClient) -> None:
     owner = _register(client)
     other = _register(client)

@@ -25,18 +25,12 @@ def _llm_mock(monkeypatch, *, return_value: str = "Grounded support answer.") ->
 
 
 def _rag_ready(monkeypatch, chunks: list[RetrievedChunk]) -> None:
+    monkeypatch.setattr(agent_nodes, "rag_corpus_ready", lambda _corpus: True)
     monkeypatch.setattr(
         agent_nodes,
-        "rag_status",
-        lambda: {
-            "configured": True,
-            "collection": "test",
-            "chunk_count": 1,
-            "top_k": 4,
-            "ready": True,
-        },
+        "retrieve_context",
+        lambda _query, corpus="support": chunks,
     )
-    monkeypatch.setattr(agent_nodes, "retrieve_context", lambda _query: chunks)
 
 
 def test_c2_catalog_has_twelve_scenarios() -> None:

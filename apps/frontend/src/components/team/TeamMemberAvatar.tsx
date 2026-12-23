@@ -12,6 +12,8 @@ import {
 type TeamMemberAvatarProps = {
   member: TeamMember;
   style?: CSSProperties;
+  /** Use portal so tooltips are not clipped by sidebar scroll. */
+  tooltipPortaled?: boolean;
 };
 
 function TeamMemberTooltipContent({ member }: { member: TeamMember }) {
@@ -35,9 +37,18 @@ function TeamMemberTooltipContent({ member }: { member: TeamMember }) {
   );
 }
 
-export default function TeamMemberAvatar({ member, style }: TeamMemberAvatarProps) {
+export default function TeamMemberAvatar({
+  member,
+  style,
+  tooltipPortaled = false,
+}: TeamMemberAvatarProps) {
   return (
-    <Tooltip content={<TeamMemberTooltipContent member={member} />} label={teamMemberTitle(member)} side="left">
+    <Tooltip
+      content={<TeamMemberTooltipContent member={member} />}
+      label={teamMemberTitle(member)}
+      side="left"
+      portaled={tooltipPortaled}
+    >
       <div
         className={`flex h-9 w-9 cursor-default items-center justify-center rounded-full text-[10px] font-semibold ring-2 transition ${teamMemberAvatarClass(member)}`}
         style={style}
