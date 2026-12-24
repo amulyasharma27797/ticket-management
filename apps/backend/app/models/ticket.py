@@ -11,6 +11,7 @@ from app.models.enums import TicketPriority, TicketStatus, enum_values
 class Ticket(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     __tablename__ = "tickets"
 
+    ticket_number: Mapped[int] = mapped_column(nullable=False, unique=True, index=True)
     title: Mapped[str] = mapped_column(String(200), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
     priority: Mapped[TicketPriority] = mapped_column(

@@ -203,6 +203,15 @@ def test_reassign_ticket_non_creator_forbidden(client: TestClient, auth_headers)
     assert response.status_code == 403
 
 
+def test_ticket_display_numbers_are_sequential(client: TestClient, auth_headers) -> None:
+    headers = auth_headers()
+    first = _create_ticket(client, headers)
+    second = _create_ticket(client, headers)
+    n1 = first["displayId"].split("-")[1]
+    n2 = second["displayId"].split("-")[1]
+    assert int(n2) == int(n1) + 1
+
+
 def test_list_tickets(client: TestClient, auth_headers) -> None:
     headers = auth_headers()
     _create_ticket(client, headers)

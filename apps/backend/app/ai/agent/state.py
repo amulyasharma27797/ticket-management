@@ -11,6 +11,10 @@ class ChaserGraphState(TypedDict, total=False):
     enable_mcp: bool
     write_intent: bool
     write_kind: str | None
+    context_ticket_ref: str | None
+    ticket_list: bool
+    list_scope: str | None
+    list_user_hint: str | None
     context_block: str | None
     ticket_tool_context: str | None
     history_turns: list[dict[str, str]]

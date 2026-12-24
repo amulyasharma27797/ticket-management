@@ -11,7 +11,6 @@ from app.schemas.ticket import (
     TicketDescriptionUpdateRequest,
     TicketStatusUpdateRequest,
 )
-from app.utils.ticket_display import ticket_display_id
 
 
 def execute_pending_action(rt: AgentRuntime, pending: dict[str, Any]) -> tuple[str, list[str], list[dict[str, Any]]]:
@@ -54,10 +53,19 @@ def _execute_create(rt: AgentRuntime, pending: dict[str, Any]) -> tuple[str, lis
         priority=priority,
     )
     created = rt.tickets.create_ticket(rt.user, payload)
-    display = ticket_display_id(created.id)
+    assignee_id = pending.get("assigneeId")
+    assignee_name = pending.get("assigneeName") or "assignee"
+    if assignee_id:
+        updated = rt.tickets.assign_ticket(
+            rt.user,
+            created.id,
+            TicketAssignRequest(assigned_to_id=UUID(str(assignee_id))),
+        )
+        created = updated
+    display = created.display_id
     reply = (
         f"Done — created **{display}**: {created.title} "
-        f"({created.status.value}, {created.priority.value} priority)."
+        f"({created.status.value}, {created.priority.value} priority, assignee **{assignee_name}**)."
     )
     return (
         reply,
@@ -80,7 +88,7 @@ def _execute_status(rt: AgentRuntime, pending: dict[str, Any]) -> tuple[str, lis
         ticket_id,
         TicketStatusUpdateRequest(status=new_status),
     )
-    display = pending.get("ticketDisplayId") or ticket_display_id(ticket_id)
+    display = pending.get("ticketDisplayId") or updated.display_id
     reply = f"Updated **{display}** status to **{updated.status.value}**."
     return (
         reply,
@@ -104,7 +112,7 @@ def _execute_description(
         ticket_id,
         TicketDescriptionUpdateRequest(description=pending["newDescription"]),
     )
-    display = pending.get("ticketDisplayId") or ticket_display_id(ticket_id)
+    display = pending.get("ticketDisplayId") or updated.display_id
     reply = f"Updated the description on **{display}** ({updated.title})."
     return (
         reply,
@@ -127,7 +135,7 @@ def _execute_assign(rt: AgentRuntime, pending: dict[str, Any]) -> tuple[str, lis
         ticket_id,
         TicketAssignRequest(assigned_to_id=assignee_id),
     )
-    display = pending.get("ticketDisplayId") or ticket_display_id(ticket_id)
+    display = pending.get("ticketDisplayId") or updated.display_id
     assignee_name = pending.get("assigneeName", "assignee")
     reply = f"Assigned **{display}** to **{assignee_name}**."
     return (

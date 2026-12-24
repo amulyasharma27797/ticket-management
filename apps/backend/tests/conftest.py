@@ -25,9 +25,13 @@ def apply_migrations() -> None:
 
 @pytest.fixture(scope="session", autouse=True)
 def cleanup_database_after_tests() -> None:
-    """Drop test users/tickets; keep admin, agent, and user@example.com only."""
+    """Optional post-pytest cleanup — off by default so dev DB keeps test users/tickets.
+
+    Set RUN_TEST_DB_CLEANUP=1 to prune after a test session, or run
+    `python -m app.scripts.cleanup_test_data` manually.
+    """
     yield
-    if os.getenv("SKIP_TEST_DB_CLEANUP") == "1":
+    if os.getenv("RUN_TEST_DB_CLEANUP") != "1":
         return
     from app.scripts.cleanup_test_data import cleanup_dev_database
 

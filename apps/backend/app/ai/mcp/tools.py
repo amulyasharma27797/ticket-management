@@ -8,7 +8,7 @@ from app.ai.mcp.refs import (
     normalize_ticket_display_ref,
     parse_uuid,
 )
-from app.utils.ticket_display import ticket_display_id
+from app.utils.ticket_display import parse_ticket_number_from_ref
 from app.core.exceptions import ForbiddenError, NotFoundError
 from app.models.user import User
 from app.schemas.ticket import TicketResponse
@@ -68,7 +68,7 @@ def _lookup_one(ticket_service: TicketService, user: User, token: str) -> Ticket
     except NotFoundError:
         return TicketToolResult(
             ref=token,
-            display_id=ticket_display_id(ticket_id),
+            display_id=display_hint if display_hint.upper().startswith("TCK-") else token,
             outcome=TicketToolOutcome.NOT_FOUND,
             ticket=None,
             detail="Ticket not found.",
@@ -76,13 +76,13 @@ def _lookup_one(ticket_service: TicketService, user: User, token: str) -> Ticket
     except ForbiddenError:
         return TicketToolResult(
             ref=token,
-            display_id=ticket_display_id(ticket_id),
+            display_id=token,
             outcome=TicketToolOutcome.FORBIDDEN,
             ticket=None,
             detail="You are not allowed to view this ticket.",
         )
 
-    display_id = ticket_display_id(ticket_id)
+    display_id = ticket.display_id
     return TicketToolResult(
         ref=token,
         display_id=display_id,
@@ -98,15 +98,18 @@ def resolve_ticket_id(ticket_service: TicketService, user: User, token: str) -> 
         return as_uuid
 
     display = normalize_ticket_display_ref(token)
-    if not display.upper().startswith("TCK-"):
+    ticket_number = parse_ticket_number_from_ref(display)
+    if ticket_number is None:
         return None
-    display = display.upper()
 
-    tickets, _total = ticket_service.tickets.list_visible(user, limit=500, offset=0)
-    for ticket in tickets:
-        if ticket_display_id(ticket.id) == display:
-            return ticket.id
-    return None
+    ticket = ticket_service.tickets.get_by_ticket_number(ticket_number)
+    if ticket is None:
+        return None
+    try:
+        ticket_service.get_ticket(user, ticket.id)
+    except (NotFoundError, ForbiddenError):
+        return None
+    return ticket.id
 
 
 def tool_status_line(result: TicketToolResult) -> str:

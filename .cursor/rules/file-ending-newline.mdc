@@ -1,0 +1,14 @@
+---
+description: Every text file must end with a single trailing newline (POSIX)
+globs: "**/*.{py,ts,tsx,js,jsx,md,mdc,yml,yaml,json,sh,sql}"
+alwaysApply: true
+---
+
+# Trailing newline at EOF
+
+- **End every file** with exactly **one** newline character (`\n`). No missing final newline; no extra blank lines unless the format requires them.
+- Matches POSIX text-file practice and avoids noisy `No newline at end of file` diffs in review.
+- When creating or editing any file, ensure the last line is terminated with `\n` before saving.
+- If you touch a file that lacked a final newline, fix it in the same change.
+
+**Quick check (optional):** `tail -c1 path/to/file | od -An -tx1` should show `0a` (newline).
