@@ -16,7 +16,6 @@ _TICKET_INTENT = re.compile(
 )
 
 DISPLAY_NUM_MIN = 1000
-DISPLAY_NUM_MAX = 99999
 
 
 def clean_ticket_ref_value(value: object | None) -> str:
@@ -29,7 +28,7 @@ def clean_ticket_ref_value(value: object | None) -> str:
 
 
 def ticket_display_id_for(ticket: Ticket) -> str:
-    return ticket_display_id(ticket.id)
+    return ticket_display_id(ticket)
 
 
 def normalize_ticket_display_ref(raw: str) -> str:
@@ -45,7 +44,7 @@ def normalize_ticket_display_ref(raw: str) -> str:
     digits = text.lstrip("#")
     if digits.isdigit():
         value = int(digits)
-        if DISPLAY_NUM_MIN <= value <= DISPLAY_NUM_MAX:
+        if value >= DISPLAY_NUM_MIN:
             return f"TCK-{value}"
     return text
 
@@ -67,12 +66,19 @@ def extract_ticket_lookup_tokens(message: str) -> list[str]:
         seen.add(normalized)
         tokens.append(key if parse_uuid(key) else normalized)
 
+    uuid_spans = [(match.start(), match.end()) for match in _UUID.finditer(message)]
+
+    def inside_uuid(index: int) -> bool:
+        return any(start <= index < end for start, end in uuid_spans)
+
     for match in _TCK_NUMERIC.finditer(message):
         add(match.group(0))
-    for match in _BARE_DISPLAY_NUM.finditer(message):
-        add(match.group(1))
     for match in _UUID.finditer(message):
         add(match.group(0))
+    for match in _BARE_DISPLAY_NUM.finditer(message):
+        if inside_uuid(match.start()):
+            continue
+        add(match.group(1))
 
     return tokens
 

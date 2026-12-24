@@ -5,12 +5,22 @@ from app.ai.mcp.refs import (
     extract_ticket_lookup_tokens,
     normalize_ticket_display_ref,
 )
+from app.models.enums import TicketPriority, TicketStatus
+from app.models.ticket import Ticket
 from app.utils.ticket_display import ticket_display_id
 
 
-def test_ticket_display_id_stable() -> None:
-    uid = UUID("00000000-0000-4000-8000-000000000001")
-    assert ticket_display_id(uid) == ticket_display_id(uid)
+def test_ticket_display_id_from_ticket_model() -> None:
+    ticket = Ticket(
+        id=UUID("00000000-0000-4000-8000-000000000001"),
+        ticket_number=1001,
+        title="t",
+        description="d" * 12,
+        priority=TicketPriority.MEDIUM,
+        status=TicketStatus.OPEN,
+        created_by_id=UUID("00000000-0000-4000-8000-000000000002"),
+    )
+    assert ticket_display_id(ticket) == "TCK-1001"
 
 
 def test_extract_tokens_uuid_and_tck() -> None:

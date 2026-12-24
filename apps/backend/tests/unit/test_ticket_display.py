@@ -1,9 +1,9 @@
+from datetime import datetime, timezone
 from uuid import UUID
 
-from app.schemas.ticket import TicketResponse
 from app.models.enums import TicketPriority, TicketStatus
-from datetime import datetime, timezone
-from app.utils.ticket_display import ticket_display_id
+from app.schemas.ticket import TicketResponse
+from app.utils.ticket_display import format_ticket_display_id, parse_ticket_number_from_ref
 
 
 def test_ticket_response_includes_display_id() -> None:
@@ -12,6 +12,7 @@ def test_ticket_response_includes_display_id() -> None:
     response = TicketResponse.model_validate(
         {
             "id": uid,
+            "ticket_number": 1001,
             "title": "Test",
             "description": "Desc long enough here",
             "priority": TicketPriority.LOW,
@@ -24,4 +25,11 @@ def test_ticket_response_includes_display_id() -> None:
         }
     )
     dumped = response.model_dump(by_alias=True)
-    assert dumped["displayId"] == ticket_display_id(uid)
+    assert dumped["displayId"] == "TCK-1001"
+    assert dumped["ticketNumber"] == 1001
+
+
+def test_parse_ticket_number_from_ref() -> None:
+    assert parse_ticket_number_from_ref("TCK-1001") == 1001
+    assert parse_ticket_number_from_ref("8463") == 8463
+    assert parse_ticket_number_from_ref("#1002") == 1002

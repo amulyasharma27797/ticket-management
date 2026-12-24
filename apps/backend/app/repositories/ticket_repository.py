@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session
 
 from app.models.enums import TicketPriority, TicketStatus, UserRole
@@ -32,7 +32,11 @@ class TicketRepository(BaseRepository[Ticket]):
         priority: TicketPriority,
         created_by_id: UUID,
     ) -> Ticket:
+        ticket_number = int(
+            self.db.scalar(text("SELECT nextval('tickets_ticket_number_seq')")) or 0
+        )
         ticket = Ticket(
+            ticket_number=ticket_number,
             title=title,
             description=description,
             priority=priority,
@@ -47,6 +51,10 @@ class TicketRepository(BaseRepository[Ticket]):
     def get_by_id(self, ticket_id: UUID) -> Ticket | None:
         return self.get(ticket_id)
 
+    def get_by_ticket_number(self, ticket_number: int) -> Ticket | None:
+        stmt = select(Ticket).where(Ticket.ticket_number == ticket_number)
+        return self.db.scalar(stmt)
+
     def list_visible(
         self,
         current_user: User,
@@ -57,10 +65,16 @@ class TicketRepository(BaseRepository[Ticket]):
         status: TicketStatus | None = None,
         priority: TicketPriority | None = None,
         user_id: UUID | None = None,
+        created_by_id: UUID | None = None,
+        assigned_to_id: UUID | None = None,
     ) -> tuple[list[Ticket], int]:
         filters = self._visibility_filters(current_user)
 
-        if user_id is not None:
+        if created_by_id is not None:
+            filters.append(Ticket.created_by_id == created_by_id)
+        elif assigned_to_id is not None:
+            filters.append(Ticket.assigned_to_id == assigned_to_id)
+        elif user_id is not None:
             filters.append(
                 or_(Ticket.created_by_id == user_id, Ticket.assigned_to_id == user_id)
             )

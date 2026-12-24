@@ -20,6 +20,8 @@ def build_create_ticket_pending(
     title: str,
     description: str,
     priority: str = TicketPriority.MEDIUM.value,
+    assignee_id: str,
+    assignee_name: str,
 ) -> dict[str, Any]:
     return {
         "actionId": str(uuid.uuid4()),
@@ -27,6 +29,8 @@ def build_create_ticket_pending(
         "title": title,
         "description": description,
         "priority": priority,
+        "assigneeId": assignee_id,
+        "assigneeName": assignee_name,
     }
 
 

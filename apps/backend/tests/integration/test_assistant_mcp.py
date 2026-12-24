@@ -3,7 +3,6 @@ from unittest.mock import MagicMock
 from fastapi.testclient import TestClient
 
 from app.ai import chat_service as chat_service_module
-from app.ai.mcp.refs import ticket_display_id
 from app.core.config import settings
 from app.models.enums import TicketPriority
 
@@ -29,8 +28,7 @@ def test_assistant_chat_ticket_lookup_success(
         },
     )
     assert create.status_code == 201, create.text
-    ticket_id = create.json()["data"]["id"]
-    display = ticket_display_id(__import__("uuid").UUID(ticket_id))
+    display = create.json()["data"]["displayId"]
 
     response = client.post(
         "/api/v1/assistant/chat",

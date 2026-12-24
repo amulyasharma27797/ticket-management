@@ -36,6 +36,8 @@ class PendingCreateTicket(BaseModel):
     title: str
     description: str
     priority: str
+    assignee_id: str = Field(alias="assigneeId")
+    assignee_name: str = Field(alias="assigneeName")
 
 
 class PendingUpdateStatus(BaseModel):

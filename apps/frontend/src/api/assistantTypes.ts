@@ -25,6 +25,8 @@ export type PendingCreateTicket = {
   title: string;
   description: string;
   priority: string;
+  assigneeId: string;
+  assigneeName: string;
 };
 
 export type PendingUpdateStatus = {

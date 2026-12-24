@@ -43,7 +43,7 @@ export default function AssistantPendingActionCard({
             {pending.description}
           </p>
           <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-            Priority: {pending.priority}
+            Priority: {pending.priority} · Assignee: {pending.assigneeName}
           </p>
         </>
       ) : null}

@@ -4,7 +4,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
 
 from app.models.enums import TicketPriority, TicketStatus
-from app.utils.ticket_display import ticket_display_id
+from app.utils.ticket_display import format_ticket_display_id
 
 
 class TicketCreateRequest(BaseModel):
@@ -67,6 +67,7 @@ class TicketResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
     id: UUID
+    ticket_number: int = Field(serialization_alias="ticketNumber")
     title: str
     description: str
     priority: TicketPriority
@@ -81,4 +82,4 @@ class TicketResponse(BaseModel):
     @computed_field(alias="displayId")  # type: ignore[prop-decorator]
     @property
     def display_id(self) -> str:
-        return ticket_display_id(self.id)
+        return format_ticket_display_id(self.ticket_number)

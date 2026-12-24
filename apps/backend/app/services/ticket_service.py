@@ -76,6 +76,30 @@ class TicketService:
         }
         return [self._to_response(ticket) for ticket in tickets], meta
 
+    def list_tickets_scoped(
+        self,
+        current_user: User,
+        *,
+        scope: str,
+        subject_user_id: UUID,
+        limit: int = 20,
+    ) -> tuple[list[TicketResponse], int]:
+        """Assistant list: created_by | assigned_to | involving (created or assigned)."""
+        self._ensure_user_filter_allowed(current_user, subject_user_id)
+        limit = min(max(limit, 1), 50)
+        kwargs: dict = {"limit": limit, "offset": 0}
+        if scope == "created_by":
+            kwargs["created_by_id"] = subject_user_id
+        elif scope == "assigned_to":
+            kwargs["assigned_to_id"] = subject_user_id
+        elif scope == "involving":
+            kwargs["user_id"] = subject_user_id
+        else:
+            raise ValueError(f"Unknown list scope: {scope}")
+
+        tickets, total = self.tickets.list_visible(current_user, **kwargs)
+        return [self._to_response(ticket) for ticket in tickets], total
+
     def get_ticket_stats(self, current_user: User) -> TicketStatsResponse:
         total, by_status, by_priority = self.tickets.get_visible_stats(current_user)
         return TicketStatsResponse(total=total, by_status=by_status, by_priority=by_priority)
@@ -202,6 +226,7 @@ class TicketService:
         return TicketResponse.model_validate(
             {
                 "id": ticket.id,
+                "ticket_number": ticket.ticket_number,
                 "title": ticket.title,
                 "description": ticket.description,
                 "priority": ticket.priority,
