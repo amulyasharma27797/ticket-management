@@ -19,7 +19,7 @@ export default function PageShell({
   const layoutClass = fill
     ? "flex h-full min-h-0 flex-col"
     : scrollable
-      ? "app-scrollbar min-h-full overflow-auto"
+      ? "app-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden"
       : "min-h-full";
 
   const contentClass = fill ? "relative z-10 flex min-h-0 flex-1 flex-col" : "relative z-10";

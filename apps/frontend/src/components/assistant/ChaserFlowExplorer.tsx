@@ -85,7 +85,7 @@ export default function ChaserFlowExplorer() {
 
   return (
     <div className="mx-auto max-w-5xl animate-fade-up pb-8">
-      <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-b from-white via-white to-sky-50/40 shadow-xl shadow-sky-500/10 dark:border-slate-700 dark:from-slate-950 dark:via-slate-950 dark:to-indigo-950/30">
+      <div className="rounded-3xl border border-slate-200/80 bg-gradient-to-b from-white via-white to-sky-50/40 shadow-xl shadow-sky-500/10 dark:border-slate-700 dark:from-slate-950 dark:via-slate-950 dark:to-indigo-950/30">
         <div className="border-b border-slate-200/60 bg-slate-900 px-4 py-3 text-center dark:border-slate-800">
           <p className="text-xs font-medium text-slate-300">
             {celebrate

@@ -63,15 +63,18 @@ export function useAssistantChat(userName: string, options: UseAssistantChatOpti
   const ragScope = options.ragScope ?? "support";
   const conversationStorageKey =
     options.conversationStorageKey ?? ASSISTANT_CONVERSATION_STORAGE_KEY;
-  const greetingFor = useCallback(
-    (name: string) =>
-      options.buildGreeting
-        ? options.buildGreeting(name)
-        : initialAssistantMessages([], name),
-    [options.buildGreeting],
-  );
+  const buildGreetingRef = useRef(options.buildGreeting);
+  buildGreetingRef.current = options.buildGreeting;
 
-  const [messages, setMessages] = useState<ChatMessage[]>(() => greetingFor(userName));
+  const greetingFor = useCallback((name: string) => {
+    const build = buildGreetingRef.current;
+    return build ? build(name) : initialAssistantMessages([], name);
+  }, []);
+
+  const [messages, setMessages] = useState<ChatMessage[]>(() => {
+    const build = buildGreetingRef.current;
+    return build ? build(userName) : initialAssistantMessages([], userName);
+  });
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [draft, setDraft] = useState("");
@@ -176,7 +179,7 @@ export function useAssistantChat(userName: string, options: UseAssistantChatOpti
   }, [userName, conversationStorageKey, greetingFor]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [messages, sending, activePending]);
 
   const sendMessage = useCallback(
