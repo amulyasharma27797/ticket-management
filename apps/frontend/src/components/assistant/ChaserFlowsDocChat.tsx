@@ -1,4 +1,4 @@
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 
 import { fetchAssistantHealth, postAssistantInternalIngest } from "../../api/assistant";
 import { ApiError } from "../../api/client";
@@ -21,6 +21,10 @@ function buildFlowsDocGreeting(name: string): ChatMessage {
   };
 }
 
+function buildFlowsDocGreetingMessages(name: string): ChatMessage[] {
+  return [buildFlowsDocGreeting(name)];
+}
+
 export default function ChaserFlowsDocChat() {
   const { user } = useAuth();
   const userName = user?.name ?? "Admin";
@@ -29,7 +33,6 @@ export default function ChaserFlowsDocChat() {
     draft,
     setDraft,
     sending,
-    bottomRef,
     sendMessage,
     llmReady,
     memoryReady,
@@ -37,12 +40,19 @@ export default function ChaserFlowsDocChat() {
   } = useAssistantChat(userName, {
     ragScope: "internal",
     conversationStorageKey: ASSISTANT_FLOWS_CONVERSATION_STORAGE_KEY,
-    buildGreeting: (name) => [buildFlowsDocGreeting(name)],
+    buildGreeting: buildFlowsDocGreetingMessages,
   });
 
   const [internalRagReady, setInternalRagReady] = useState<boolean | null>(null);
   const [ingesting, setIngesting] = useState(false);
   const [ingestNote, setIngestNote] = useState<string | null>(null);
+  const transcriptRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = transcriptRef.current;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+  }, [messages, sending]);
 
   const loadHealth = useCallback(async () => {
     try {
@@ -116,7 +126,10 @@ export default function ChaserFlowsDocChat() {
         <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">{ingestNote}</p>
       ) : null}
 
-      <div className="mt-4 max-h-[min(420px,50vh)] space-y-3 overflow-y-auto pr-1">
+      <div
+        ref={transcriptRef}
+        className="app-scrollbar mt-4 max-h-[min(420px,50vh)] space-y-3 overflow-y-auto overscroll-contain pr-1"
+      >
         {messages.map((message) => (
           <div
             key={message.id}
@@ -138,7 +151,6 @@ export default function ChaserFlowsDocChat() {
         {sending ? (
           <p className="text-xs text-slate-500 dark:text-slate-400">Chaser is thinking…</p>
         ) : null}
-        <div ref={bottomRef} />
       </div>
 
       {showStarters ? (
@@ -150,17 +162,19 @@ export default function ChaserFlowsDocChat() {
         </div>
       ) : null}
 
-      <form onSubmit={onSubmit} className="mt-4 flex gap-2">
+      <form onSubmit={onSubmit} className="mt-4 flex min-w-0 gap-2">
         <input
+          type="text"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           disabled={sending || !memoryReady || llmReady === false}
+          autoComplete="off"
           placeholder={
             llmReady === false
               ? "LLM not configured"
               : "Ask about ai-phase docs…"
           }
-          className={inputClassName}
+          className={`${inputClassName(false)} min-w-0 flex-1 text-sm !mt-0 placeholder:text-slate-400 dark:placeholder:text-slate-500`}
           aria-label="Question about Chaser phase docs"
         />
         <button

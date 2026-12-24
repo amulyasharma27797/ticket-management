@@ -90,6 +90,9 @@ test-results/
 tmp/
 temp/
 
+# Local Graphify artifacts (optional; integration removed from repo)
+graphify-out/
+
 # Cursor (keep rules/skills; ignore local state)
 .cursor/plans/
 
